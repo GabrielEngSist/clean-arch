@@ -1,0 +1,292 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API (http)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-api",
+      "program": "${workspaceFolder}/src/Dev.Time.Tracker.Api/bin/Debug/net10.0/Dev.Time.Tracker.Api.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/Dev.Time.Tracker.Api",
+      "stopAtEntry": false,
+      "console": "integratedTerminal",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5230"
+      },
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)",
+        "uriFormat": "%s"
+      }
+    },
+    {
+      "name": "API (https)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-api",
+      "program": "${workspaceFolder}/src/Dev.Time.Tracker.Api/bin/Debug/net10.0/Dev.Time.Tracker.Api.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/Dev.Time.Tracker.Api",
+      "stopAtEntry": false,
+      "console": "integratedTerminal",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "https://localhost:7120;http://localhost:5230"
+      },
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)",
+        "uriFormat": "%s"
+      }
+    },
+    {
+      "name": "CLI: JSON (exemplo São Paulo)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-cli",
+      "program": "${workspaceFolder}/src/Dev.Time.Tracker.Cli/bin/Debug/net10.0/Dev.Time.Tracker.Cli.dll",
+      "args": [
+        "--json",
+        "${workspaceFolder}/samples/exemplo-sao-paulo.json"
+      ],
+      "cwd": "${workspaceFolder}",
+      "stopAtEntry": false,
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "CLI: JSON (escolher arquivo)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-cli",
+      "program": "${workspaceFolder}/src/Dev.Time.Tracker.Cli/bin/Debug/net10.0/Dev.Time.Tracker.Cli.dll",
+      "args": [
+        "--json",
+        "${input:jsonFile}"
+      ],
+      "cwd": "${workspaceFolder}",
+      "stopAtEntry": false,
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "CLI: ranking (--horas-jogadas)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-cli",
+      "program": "${workspaceFolder}/src/Dev.Time.Tracker.Cli/bin/Debug/net10.0/Dev.Time.Tracker.Cli.dll",
+      "args": [
+        "--horas-jogadas",
+        "${input:horasJogadas}",
+        "--xp-por-hora",
+        "${input:xpPorHora}",
+        "--ranking-n",
+        "${input:rankingN}",
+        "--ranking-p",
+        "${input:rankingP}"
+      ],
+      "cwd": "${workspaceFolder}",
+      "stopAtEntry": false,
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "CLI: calendário (parâmetros)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-cli",
+      "program": "${workspaceFolder}/src/Dev.Time.Tracker.Cli/bin/Debug/net10.0/Dev.Time.Tracker.Cli.dll",
+      "args": [
+        "--inicio",
+        "${input:dataInicial}",
+        "--fim",
+        "${input:dataFinal}",
+        "--local",
+        "${input:local}",
+        "--horas-diarias",
+        "${input:horasDiarias}",
+        "--dias",
+        "${input:dias}",
+        "--produtivo",
+        "${input:produtivo}",
+        "--atividade-principal",
+        "${input:atividadePrincipal}",
+        "--extras",
+        "${input:extras}",
+        "--extras-periodo",
+        "${input:extrasPeriodo}",
+        "--ferias",
+        "${input:ferias}",
+        "--ranking-n",
+        "${input:rankingN}",
+        "--ranking-p",
+        "${input:rankingP}",
+        "--xp-por-hora",
+        "${input:xpPorHora}"
+      ],
+      "cwd": "${workspaceFolder}",
+      "stopAtEntry": false,
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "CLI: calendário (valores fixos)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-cli",
+      "program": "${workspaceFolder}/src/Dev.Time.Tracker.Cli/bin/Debug/net10.0/Dev.Time.Tracker.Cli.dll",
+      "args": [
+        "--inicio",
+        "2020-01-15",
+        "--fim",
+        "2024-12-31",
+        "--local",
+        "São Paulo, SP, Brasil",
+        "--horas-diarias",
+        "8",
+        "--dias",
+        "seg, ter, qua, qui, sex",
+        "--produtivo",
+        "70",
+        "--atividade-principal",
+        "80",
+        "--extras",
+        "2",
+        "--extras-periodo",
+        "semana",
+        "--ferias",
+        "30",
+        "--periodos-ferias",
+        "2023-01-02:2023-01-31:férias",
+        "--afastamentos",
+        "2022-03-01:2022-03-15:licença",
+        "--ranking-n",
+        "10",
+        "--ranking-p",
+        "2",
+        "--xp-por-hora",
+        "100"
+      ],
+      "cwd": "${workspaceFolder}",
+      "stopAtEntry": false,
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "CLI: ajuda",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-cli",
+      "program": "${workspaceFolder}/src/Dev.Time.Tracker.Cli/bin/Debug/net10.0/Dev.Time.Tracker.Cli.dll",
+      "args": ["--help"],
+      "cwd": "${workspaceFolder}",
+      "stopAtEntry": false,
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Anexar ao processo (.NET)",
+      "type": "coreclr",
+      "request": "attach"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "API + CLI (JSON)",
+      "configurations": [
+        "API (http)",
+        "CLI: JSON (exemplo São Paulo)"
+      ],
+      "stopAll": true
+    }
+  ],
+  "inputs": [
+    {
+      "id": "jsonFile",
+      "type": "promptString",
+      "description": "Caminho do JSON (--json)",
+      "default": "${workspaceFolder}/samples/exemplo-sao-paulo.json"
+    },
+    {
+      "id": "horasJogadas",
+      "type": "promptString",
+      "description": "Horas jogadas (--horas-jogadas)",
+      "default": "2500"
+    },
+    {
+      "id": "xpPorHora",
+      "type": "promptString",
+      "description": "XP por hora (--xp-por-hora)",
+      "default": "100"
+    },
+    {
+      "id": "rankingN",
+      "type": "promptString",
+      "description": "Ranking N (--ranking-n)",
+      "default": "10"
+    },
+    {
+      "id": "rankingP",
+      "type": "promptString",
+      "description": "Ranking p (--ranking-p)",
+      "default": "2"
+    },
+    {
+      "id": "dataInicial",
+      "type": "promptString",
+      "description": "Data inicial (--inicio, AAAA-MM-DD)",
+      "default": "2020-01-15"
+    },
+    {
+      "id": "dataFinal",
+      "type": "promptString",
+      "description": "Data final (--fim, AAAA-MM-DD)",
+      "default": "2024-12-31"
+    },
+    {
+      "id": "local",
+      "type": "promptString",
+      "description": "Local (--local)",
+      "default": "São Paulo, SP, Brasil"
+    },
+    {
+      "id": "horasDiarias",
+      "type": "promptString",
+      "description": "Horas diárias (--horas-diarias)",
+      "default": "8"
+    },
+    {
+      "id": "dias",
+      "type": "promptString",
+      "description": "Dias da semana (--dias)",
+      "default": "seg, ter, qua, qui, sex"
+    },
+    {
+      "id": "produtivo",
+      "type": "promptString",
+      "description": "Percentual produtivo (--produtivo)",
+      "default": "70"
+    },
+    {
+      "id": "atividadePrincipal",
+      "type": "promptString",
+      "description": "Percentual da atividade principal (--atividade-principal)",
+      "default": "80"
+    },
+    {
+      "id": "extras",
+      "type": "promptString",
+      "description": "Horas extras (--extras)",
+      "default": "2"
+    },
+    {
+      "id": "extrasPeriodo",
+      "type": "pickString",
+      "description": "Periodicidade das horas extras (--extras-periodo)",
+      "options": ["dia", "semana", "mes"],
+      "default": "semana"
+    },
+    {
+      "id": "ferias",
+      "type": "promptString",
+      "description": "Dias de férias por ano (--ferias)",
+      "default": "30"
+    }
+  ]
+}

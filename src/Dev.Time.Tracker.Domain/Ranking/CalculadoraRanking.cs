@@ -153,27 +153,50 @@ public static class CalculadoraRanking
     private static string GerarRelatorio(ResultadoRanking r)
     {
         var c = CultureInfo.GetCultureInfo("pt-BR");
+        string N4(double v) => v.ToString("N4", c);
+        string N2(double v) => v.ToString("N2", c);
+
         var texto = new StringBuilder();
         texto.AppendLine("TÍTULO / RANKING (com base nas horas)");
-        texto.AppendLine(new string('-', 64));
-        texto.AppendLine($"Horas utilizadas ({r.HorasUtilizadasDe}): {r.Horas.ToString("N4", c)}");
-        texto.AppendLine($"XP por hora: {r.XpPorHora.ToString("N4", c)}");
-        texto.AppendLine($"N: {r.N.ToString("N4", c)}  →  Hmax = N × 10³ = {r.Hmax.ToString("N4", c)} h");
-        texto.AppendLine($"p (curvatura): {r.P.ToString("N4", c)}");
-        texto.AppendLine($"XP total = horas × XP/h = {r.XpTotal.ToString("N4", c)}");
-        texto.AppendLine($"XP Imortal = Hmax × XP/h = {r.XpImortal.ToString("N4", c)}");
+        texto.AppendLine(new string('=', 64));
         texto.AppendLine();
+        texto.AppendLine("Passo a passo");
+        texto.AppendLine($"1. Horas para Imortal: Hmax = N × 10³ = {N4(r.N)} × 1.000 = {N4(r.Hmax)} h");
+        texto.AppendLine($"2. XP para Imortal: Hmax × XP/h = {N4(r.Hmax)} × {N4(r.XpPorHora)} = {N4(r.XpImortal)}");
+        texto.AppendLine($"3. XP total: horas × XP/h = {N4(r.Horas)} × {N4(r.XpPorHora)} = {N4(r.XpTotal)}");
+        texto.AppendLine($"4. Ranking atual: i = floor(13 × (XP_total / XP_Imortal)^(1/p)) = {r.Indice} → {r.Titulo}");
+        texto.AppendLine($"5. XP mínimo do ranking atual: {N4(r.XpAtualDoRanking)}");
+        texto.AppendLine($"6. XP do próximo ranking: {(r.XpProximoRanking is null ? "nenhum (Imortal)" : N4(r.XpProximoRanking.Value))}");
+        texto.AppendLine($"7. XP que falta: {N4(r.XpRestante)}");
+        texto.AppendLine($"8. Horas que faltam: {N4(r.HorasRestantes)}");
+        texto.AppendLine($"9. Progresso no ranking: {N2(r.ProgressoNoRanking)}%");
+        texto.AppendLine($"10. Progresso até Imortal: {N2(r.ProgressoAteImortal)}%");
+        texto.AppendLine();
+        texto.AppendLine("Resultado");
+        texto.AppendLine($"Horas jogadas: {N4(r.Horas)} ({r.HorasUtilizadasDe})");
+        texto.AppendLine($"XP por hora: {N4(r.XpPorHora)}");
+        texto.AppendLine($"XP total: {N4(r.XpTotal)}");
+        texto.AppendLine($"N: {N4(r.N)}   p: {N4(r.P)}");
         texto.AppendLine($"Ranking atual: {r.Titulo} (índice {r.Indice})");
-        texto.AppendLine($"Progresso no ranking: {r.ProgressoNoRanking.ToString("N2", c)}%");
-        texto.AppendLine($"XP atual do ranking: {r.XpAtualDoRanking.ToString("N4", c)}");
-        texto.AppendLine($"XP necessário para o próximo ranking: {(r.XpProximoRanking is null ? "—" : r.XpProximoRanking.Value.ToString("N4", c))}");
-        texto.AppendLine($"XP restante: {r.XpRestante.ToString("N4", c)}");
-        texto.AppendLine($"Horas restantes: {r.HorasRestantes.ToString("N4", c)}");
+        texto.AppendLine($"Progresso no ranking: {N2(r.ProgressoNoRanking)}%");
+        texto.AppendLine($"XP atual do ranking: {N4(r.XpAtualDoRanking)}");
+        texto.AppendLine($"XP necessário para o próximo ranking: {(r.XpProximoRanking is null ? "0" : N4(r.XpProximoRanking.Value))}");
+        texto.AppendLine($"XP restante: {N4(r.XpRestante)}");
+        texto.AppendLine($"Horas restantes: {N4(r.HorasRestantes)}");
         texto.AppendLine($"Próximo ranking: {r.ProximoTitulo ?? "Nenhum"}");
-        texto.AppendLine($"Progresso total até Imortal: {r.ProgressoAteImortal.ToString("N2", c)}%");
+        texto.AppendLine($"Progresso total até Imortal: {N2(r.ProgressoAteImortal)}%");
         if (r.EImortal)
         {
-            texto.AppendLine($"XP excedente: {r.XpExcedente.ToString("N4", c)}");
+            texto.AppendLine($"XP excedente: {N4(r.XpExcedente)}");
+        }
+
+        texto.AppendLine();
+        texto.AppendLine("Tabela de limites  (T(i) = Hmax × (i/13)^p ; XP_limite = T(i) × XP/h)");
+        texto.AppendLine("Ranking            Índice  Horas mínimas      XP mínimo");
+        foreach (var linha in r.Tabela)
+        {
+            texto.AppendLine(
+                $"{linha.Titulo,-18} {linha.Indice,6}  {N4(linha.HorasMinimas),16}  {N4(linha.XpMinimo),16}");
         }
 
         return texto.ToString();

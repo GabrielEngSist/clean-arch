@@ -232,6 +232,22 @@ button.ghost {
 .titulo-rank p { margin: 4px 0; color: #f3ead7; }
 .titulo-rank .hint { color: #d6cbb8; }
 
+table.limites {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin: 8px 0 24px;
+}
+
+table.limites th, table.limites td {
+  border-bottom: 1px solid var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+}
+
+table.limites td:nth-child(n+2) { font-family: "IBM Plex Mono", monospace; }
+table.limites tr.atual { background: #f8ebe3; font-weight: 600; }
+
 @media (max-width: 720px) {
   .sheet { margin: 0; padding: 28px 18px 48px; }
   .grid, .totais { grid-template-columns: 1fr; }

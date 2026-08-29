@@ -111,35 +111,7 @@ public static class CalculoEndpoints
             resultado.FeriasCalendarioProporcionais,
             resultado.FeriasDiasUteisEstimados
         },
-        ranking = resultado.Ranking is null ? null : new
-        {
-            resultado.Ranking.Titulo,
-            resultado.Ranking.Indice,
-            resultado.Ranking.Horas,
-            horasUtilizadasDe = resultado.Ranking.HorasUtilizadasDe,
-            xpPorHora = resultado.Ranking.XpPorHora,
-            n = resultado.Ranking.N,
-            p = resultado.Ranking.P,
-            hmax = resultado.Ranking.Hmax,
-            xpTotal = resultado.Ranking.XpTotal,
-            xpImortal = resultado.Ranking.XpImortal,
-            progressoNoRanking = resultado.Ranking.ProgressoNoRanking,
-            progressoAteImortal = resultado.Ranking.ProgressoAteImortal,
-            xpAtualDoRanking = resultado.Ranking.XpAtualDoRanking,
-            xpProximoRanking = resultado.Ranking.XpProximoRanking,
-            xpRestante = resultado.Ranking.XpRestante,
-            horasRestantes = resultado.Ranking.HorasRestantes,
-            proximoTitulo = resultado.Ranking.ProximoTitulo,
-            xpExcedente = resultado.Ranking.XpExcedente,
-            eImortal = resultado.Ranking.EImortal,
-            tabela = resultado.Ranking.Tabela.Select(l => new
-            {
-                l.Indice,
-                l.Titulo,
-                l.HorasMinimas,
-                l.XpMinimo
-            })
-        },
+        ranking = resultado.Ranking is null ? null : RankingResposta.De(resultado.Ranking),
         relatorio = resultado.Relatorio
     };
 }

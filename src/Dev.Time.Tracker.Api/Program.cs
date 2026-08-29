@@ -14,5 +14,6 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapOpenApi();
 app.MapCalculoEndpoints();
+app.MapRankingEndpoints();
 
 app.Run();

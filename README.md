@@ -33,9 +33,65 @@ XP_limite(i) = T(i) × XP_por_hora
 i = floor(13 × (XP_total / XP_Imortal)^(1/p))
 ```
 
-O ranking usa as **horas da atividade principal** quando existem; senão as produtivas; senão as brutas.
+O ranking usa as **horas da atividade principal** quando existem; senão as produtivas; senão as brutas. Também pode ser calculado sozinho com `horas_jogadas`.
 
 Parâmetros iniciais: `N = 10`, `p = 2`, `XP_por_hora = 100`. São configuráveis.
+
+### Algoritmo
+
+```
+Hmax        ← N × 1000
+XP_Imortal  ← Hmax × XP_por_hora
+XP_total    ← horas_jogadas × XP_por_hora
+
+para i de 0 até 13:
+    T(i)          ← 0 se i = 0; Hmax se i = 13; senão Hmax × (i/13)^p
+    XP_limite(i)  ← T(i) × XP_por_hora
+
+se XP_total ≥ XP_Imortal:
+    ranking ← Imortal; progresso ← 100%; excedente ← XP_total − XP_Imortal
+senão:
+    i ← floor(13 × (XP_total / XP_Imortal)^(1/p))   # limitado a [0, 13]
+    progresso ← (XP_total − XP_limite(i)) / (XP_limite(i+1) − XP_limite(i)) × 100
+    XP_faltante ← XP_limite(i+1) − XP_total
+    horas_faltantes ← XP_faltante / XP_por_hora
+
+progresso_Imortal ← min(100, XP_total / XP_Imortal × 100)
+```
+
+Nenhum arredondamento no meio do caminho. Só a apresentação usa casas decimais.
+
+### Exemplo oficial (N=10, p=2, XP/h=100, 2.500 h)
+
+| Passo | Valor |
+|---|---|
+| 1. Hmax | 10.000 h |
+| 2. XP Imortal | 1.000.000 |
+| 3. XP total | 250.000 |
+| 4. Ranking | índice 6 → **Fanático** |
+| 5. XP mínimo atual | 10.000 × (6/13)² × 100 ≈ 213.017,75 |
+| 6. XP do próximo (Especialista) | 10.000 × (7/13)² × 100 ≈ 289.940,83 |
+| 7. XP que falta | ≈ 39.940,83 |
+| 8. Horas que faltam | ≈ 399,41 h |
+| 9. Progresso no ranking | ≈ 48,08% |
+| 10. Progresso até Imortal | 25% |
+
+### Quatro cenários (mesmos N, p, XP/h)
+
+| Perfil | Horas | Ranking | Próximo | Notas |
+|---|---|---|---|---|
+| Iniciante | 10 | Iniciante | Novato | T(1) ≈ 59,2 h |
+| Intermediário | 2.500 | Fanático | Especialista | exemplo oficial |
+| Perto de Imortal | 9.500 | Grão Mestre | Imortal | 95% do caminho |
+| Acima de Imortal | 12.000 | Imortal | nenhum | 200.000 XP excedente |
+
+Só ranking, sem calendário:
+
+```bash
+dotnet run --project src/Dev.Time.Tracker.Cli -- --horas-jogadas 2500 --xp-por-hora 100 --ranking-n 10 --ranking-p 2
+```
+
+`POST /api/ranking` aceita o mesmo payload. `GET /api/ranking/curvas?n=10` devolve a tabela de `p`.
 
 ### O que `p` muda
 

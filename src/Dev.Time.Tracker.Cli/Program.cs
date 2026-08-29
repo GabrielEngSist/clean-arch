@@ -3,6 +3,7 @@ using Dev.Time.Tracker.Application;
 using Dev.Time.Tracker.Application.CalcularHoras;
 using Dev.Time.Tracker.Contracts;
 using Dev.Time.Tracker.Infrastructure;
+using Dev.Time.Tracker.Domain.Ranking;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -20,10 +21,49 @@ if (args.Any(a => a is "-h" or "--help"))
     return 0;
 }
 
+Dictionary<string, string> mapaArgs;
+try
+{
+    mapaArgs = ParseArgs(args);
+}
+catch (Exception ex)
+{
+    Console.Error.WriteLine(ex.Message);
+    ImprimirAjuda();
+    return 1;
+}
+
+if (mapaArgs.TryGetValue("horas-jogadas", out var horasJogadasTexto) && !mapaArgs.ContainsKey("inicio"))
+{
+    try
+    {
+        var horas = double.Parse(horasJogadasTexto, System.Globalization.CultureInfo.InvariantCulture);
+        var xp = mapaArgs.TryGetValue("xp-por-hora", out var xpTexto)
+            ? double.Parse(xpTexto, System.Globalization.CultureInfo.InvariantCulture)
+            : CalculadoraRanking.XpPorHoraPadrao;
+        var n = mapaArgs.TryGetValue("ranking-n", out var nTexto)
+            ? double.Parse(nTexto, System.Globalization.CultureInfo.InvariantCulture)
+            : CalculadoraRanking.NPadrao;
+        var p = mapaArgs.TryGetValue("ranking-p", out var pTexto)
+            ? double.Parse(pTexto, System.Globalization.CultureInfo.InvariantCulture)
+            : CalculadoraRanking.PPadrao;
+
+        var ranking = CalculadoraRanking.Calcular(horas, xp, n, p, "horas jogadas");
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+        Console.WriteLine(ranking.Relatorio);
+        return 0;
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine(ex.Message);
+        return 1;
+    }
+}
+
 CalcularHorasRequest request;
 try
 {
-    request = await CarregarRequestAsync(args, jsonOpts);
+    request = await CarregarRequestAsync(args, jsonOpts, mapaArgs);
 }
 catch (Exception ex)
 {
@@ -53,9 +93,11 @@ catch (Exception ex)
     return 1;
 }
 
-static async Task<CalcularHorasRequest> CarregarRequestAsync(string[] args, JsonSerializerOptions jsonOpts)
+static async Task<CalcularHorasRequest> CarregarRequestAsync(
+    string[] args,
+    JsonSerializerOptions jsonOpts,
+    Dictionary<string, string> mapa)
 {
-    var mapa = ParseArgs(args);
     CalcularHorasRequest request;
 
     if (mapa.TryGetValue("json", out var caminhoJson))
@@ -259,7 +301,11 @@ static void ImprimirAjuda()
           --ranking-n 10
           --ranking-p 2
           --xp-por-hora 100
+          --horas-jogadas 2500
           --json arquivo.json
+
+        Só ranking (sem calendário):
+          --horas-jogadas 2500 --xp-por-hora 100 --ranking-n 10 --ranking-p 2
 
         Variáveis omitidas não são inventadas: entram no relatório como pendências,
         com a fórmula parametrizada correspondente.

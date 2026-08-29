@@ -8,6 +8,8 @@ public class RankingTests
     public void Exemplo_oficial_2500_horas_e_fanatico()
     {
         var r = CalculadoraRanking.Calcular(2500, 100, 10, 2, "exemplo");
+        var t6 = 10_000d * 36d / 169d;
+        var t7 = 10_000d * 49d / 169d;
 
         Assert.Equal(10_000, r.Hmax);
         Assert.Equal(1_000_000, r.XpImortal);
@@ -16,8 +18,12 @@ public class RankingTests
         Assert.Equal("Fanático", r.Titulo);
         Assert.Equal("Especialista", r.ProximoTitulo);
         Assert.False(r.EImortal);
-        Assert.InRange(r.ProgressoNoRanking, 0, 100);
-        Assert.InRange(r.ProgressoAteImortal, 24, 26);
+        Assert.Equal(t6 * 100, r.XpAtualDoRanking, 8);
+        Assert.Equal(t7 * 100, r.XpProximoRanking!.Value, 8);
+        Assert.Equal((t7 * 100) - 250_000, r.XpRestante, 8);
+        Assert.Equal(t7 - 2500, r.HorasRestantes, 8);
+        Assert.Equal(((250_000 - t6 * 100) / (t7 * 100 - t6 * 100)) * 100, r.ProgressoNoRanking, 8);
+        Assert.Equal(25, r.ProgressoAteImortal);
     }
 
     [Fact]

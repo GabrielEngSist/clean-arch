@@ -141,9 +141,24 @@ function render(dados) {
         <span>Título</span>
         <strong>${esc(dados.ranking.titulo)}</strong>
         <p>${fmt(dados.ranking.progressoNoRanking)}% neste ranking · ${fmt(dados.ranking.progressoAteImortal)}% até Imortal</p>
-        <p>Próximo: ${esc(dados.ranking.proximoTitulo || "nenhum")} · faltam ${fmt(dados.ranking.horasRestantes)} h (${fmt(dados.ranking.xpRestante)} XP)</p>
-        <p class="hint">Base: ${esc(dados.ranking.horasUtilizadasDe)} (${fmt(dados.ranking.horas)} h) · N=${fmt(dados.ranking.n)} · p=${fmt(dados.ranking.p)} · XP/h=${fmt(dados.ranking.xpPorHora)}</p>
-      </div>`
+        <p>Próximo: ${esc(dados.ranking.proximoTitulo || "Nenhum")} · faltam ${fmt(dados.ranking.horasRestantes)} h (${fmt(dados.ranking.xpRestante)} XP)</p>
+        ${dados.ranking.eImortal ? `<p>XP excedente: ${fmt(dados.ranking.xpExcedente)}</p>` : ""}
+        <p class="hint">Horas jogadas: ${fmt(dados.ranking.horasJogadas || dados.ranking.horas)} (${esc(dados.ranking.horasUtilizadasDe)}) · XP total: ${fmt(dados.ranking.xpTotal)} · Hmax: ${fmt(dados.ranking.hmax)}</p>
+      </div>
+      <div class="totais">
+        <div class="total"><span>XP atual do ranking</span><strong>${fmt(dados.ranking.xpAtualDoRanking)}</strong></div>
+        <div class="total"><span>XP do próximo ranking</span><strong>${fmt(dados.ranking.xpProximoRanking)}</strong></div>
+        <div class="total"><span>XP restante</span><strong>${fmt(dados.ranking.xpRestante)}</strong></div>
+        <div class="total"><span>Horas restantes</span><strong>${fmt(dados.ranking.horasRestantes)}</strong></div>
+      </div>
+      ${dados.ranking.tabela ? `
+        <h2>Tabela de limites</h2>
+        <table class="limites">
+          <thead><tr><th>Ranking</th><th>Índice</th><th>Horas mínimas</th><th>XP mínimo</th></tr></thead>
+          <tbody>
+            ${dados.ranking.tabela.map((l) => `<tr class="${l.indice === dados.ranking.indice ? "atual" : ""}"><td>${esc(l.ranking || l.titulo)}</td><td>${l.indice}</td><td>${fmt(l.horasMinimas)}</td><td>${fmt(l.xpMinimo)}</td></tr>`).join("")}
+          </tbody>
+        </table>` : ""}`
     : "";
 
   return `

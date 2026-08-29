@@ -2,7 +2,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Dev.Time.Tracker.Application\Dev.Time.Tracker.Application.csproj" />
-    <ProjectReference Include="..\Dev.Time.Tracker.Infrastructure\Dev.Time.Tracker.Infrastructure.csproj" />
+    <ProjectReference
+      Include="..\Dev.Time.Tracker.Infrastructure\Dev.Time.Tracker.Infrastructure.csproj" />
     <ProjectReference Include="..\Dev.Time.Tracker.Contracts\Dev.Time.Tracker.Contracts.csproj" />
     <ProjectReference Include="..\Dev.Time.Tracker.Domain\Dev.Time.Tracker.Domain.csproj" />
   </ItemGroup>
@@ -16,6 +17,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
   </PropertyGroup>
 
 </Project>

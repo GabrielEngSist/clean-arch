@@ -14,11 +14,12 @@ dotnet run --project src/Dev.Time.Tracker.Cli -- --json samples/example-sao-paul
 dotnet run --project src/Dev.Time.Tracker.Cli -- --played-hours 2500
 ```
 
-No VS Code, use o compound **API + Web**.
+No VS Code, use o compound **API + Web**. Na rede local (celulares), use **API + Web (LAN :80)**.
 
 | Superfície | Endereço / comando |
 |---|---|
 | UI (React) | http://localhost:5173 |
+| UI na LAN | http://MacBook-Air-de-Gabriel.local/ ou `:8080` se a 80 estiver ocupada |
 | API | http://localhost:5230 |
 | OpenAPI | http://localhost:5230/openapi/v1.json |
 | CLI (ajuda) | `dotnet run --project src/Dev.Time.Tracker.Cli -- --help` |
@@ -137,4 +138,18 @@ tests/Dev.Time.Tracker.UnitTests
 samples/                             JSON de exemplo
 ```
 
-A SPA sincroniza o formulário com a query string (`startDate`, `location`, `theme`, …). **Copiar link curto** grava os parâmetros em `POST /api/shares` e devolve `http://localhost:5173/s/{id}`. Node 25 está pinado em `src/Dev.Time.Tracker.Web/.nvmrc`.
+A SPA sincroniza o formulário com a query string (`startDate`, `location`, `theme`, …). **Copiar link curto** grava os parâmetros em `POST /api/shares` e devolve um `/s/{id}` no origem atual.
+
+Node 25 está pinado em `src/Dev.Time.Tracker.Web/.nvmrc`.
+
+## Rede local (celular no mesmo Wi-Fi)
+
+A UI é responsiva. No mesmo Wi-Fi:
+
+1. Suba a API: `dotnet run --project src/Dev.Time.Tracker.Api`
+2. Suba a SPA: `src/Dev.Time.Tracker.Web/serve-lan.sh`
+3. No celular use o URL que o script imprimir.
+
+O script tenta a porta 80 (`http://MacBook-Air-de-Gabriel.local/`). Se ela estiver ocupada — no seu Mac o **Rancher Desktop** (Lima) já escuta 80 e 443 — ele sobe em **8080**: [http://MacBook-Air-de-Gabriel.local:8080/](http://MacBook-Air-de-Gabriel.local:8080/). Para liberar a 80, feche o Rancher Desktop ou desligue o ingress dele.
+
+`/api` continua no mesmo host; o Vite encaminha para `127.0.0.1:5230`.

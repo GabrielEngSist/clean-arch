@@ -113,6 +113,33 @@
             "problemMatcher": "$msCompile"
         },
         {
+            "label": "watch-web-lan",
+            "command": "/bin/zsh",
+            "type": "process",
+            "args": [
+                "${workspaceFolder}/src/Dev.Time.Tracker.Web/serve-lan.sh"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/src/Dev.Time.Tracker.Web"
+            },
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "vite",
+                "pattern": {
+                    "regexp": "^$"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": ".*(VITE|vite|Port 80|Dev.Time.Tracker).*",
+                    "endsPattern": ".*(Local:|ready in|Network:).*"
+                }
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            }
+        },
+        {
             "label": "watch-web",
             "command": "npm",
             "type": "process",

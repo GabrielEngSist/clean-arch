@@ -53,6 +53,22 @@
             }
         },
         {
+            "name": "Web (LAN)",
+            "type": "node",
+            "request": "launch",
+            "runtimeExecutable": "/bin/zsh",
+            "runtimeArgs": [
+                "${workspaceFolder}/src/Dev.Time.Tracker.Web/serve-lan.sh"
+            ],
+            "cwd": "${workspaceFolder}/src/Dev.Time.Tracker.Web",
+            "console": "integratedTerminal",
+            "serverReadyAction": {
+                "action": "openExternally",
+                "pattern": "Local:\\s+(https?://\\S+)",
+                "uriFormat": "%s"
+            }
+        },
+        {
             "name": "CLI: JSON (exemplo São Paulo)",
             "type": "coreclr",
             "request": "launch",
@@ -205,6 +221,14 @@
             "configurations": [
                 "API (http)",
                 "Web (Vite)"
+            ],
+            "stopAll": true
+        },
+        {
+            "name": "API + Web (LAN)",
+            "configurations": [
+                "API (http)",
+                "Web (LAN)"
             ],
             "stopAll": true
         },

@@ -47,6 +47,7 @@ export function ResultPanel({ data }: { data: CalculationResult }) {
           {data.ranking.table && (
             <>
               <h2>Tabela de limites</h2>
+              <div className="table-wrap">
               <table className="thresholds">
                 <thead>
                   <tr>
@@ -67,6 +68,7 @@ export function ResultPanel({ data }: { data: CalculationResult }) {
                   ))}
                 </tbody>
               </table>
+              </div>
             </>
           )}
         </>

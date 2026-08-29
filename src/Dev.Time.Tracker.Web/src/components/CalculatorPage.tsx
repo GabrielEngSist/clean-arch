@@ -215,13 +215,13 @@ export function CalculatorPage() {
           <h2>Ranking (título com base nas horas)</h2>
           <div className="grid">
             <label>N (Hmax = N × 10³)
-              <input type="number" name="rankingN" min={0.0001} step={0.1} value={form.rankingN} onChange={onText} />
+              <input type="number" name="rankingN" min={1} step={1} inputMode="numeric" value={form.rankingN} onChange={onText} />
             </label>
             <label>p (curvatura)
-              <input type="number" name="rankingP" min={0.0001} step={0.1} value={form.rankingP} onChange={onText} />
+              <input type="number" name="rankingP" min={1} step={1} inputMode="numeric" value={form.rankingP} onChange={onText} />
             </label>
             <label>XP por hora
-              <input type="number" name="xpPerHour" min={0.0001} step={1} value={form.xpPerHour} onChange={onText} />
+              <input type="number" name="xpPerHour" min={1} step={1} inputMode="numeric" value={form.xpPerHour} onChange={onText} />
             </label>
           </div>
           <p className="hint">O título usa as horas da atividade principal (ou produtivas/brutas, se as anteriores não existirem). Padrão: N=10, p=2, XP/h=100.</p>

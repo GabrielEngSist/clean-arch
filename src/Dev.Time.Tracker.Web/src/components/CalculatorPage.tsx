@@ -1,0 +1,245 @@
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { calculateHours, createShare, getShare } from "../api";
+import { formFromPayload, formFromSearch, formHasRequiredDates, searchFromForm, toPayload } from "../params";
+import { useTheme } from "../theme";
+import { emptyForm, exampleForm, type CalculationResult, type FormState } from "../types";
+import { ResultPanel } from "./ResultPanel";
+import { ThemeToggle } from "./ThemeToggle";
+
+export function CalculatorPage() {
+  const { shareId } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { theme } = useTheme();
+  const [form, setForm] = useState<FormState>(() => formFromSearch(location.search));
+  const [result, setResult] = useState<CalculationResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const skipUrlWrite = useRef(Boolean(shareId) || location.search.length > 0);
+  const loadedShare = useRef<string | null>(null);
+  const edited = useRef(false);
+
+  useEffect(() => {
+    if (shareId && !edited.current) {
+      return;
+    }
+    if (skipUrlWrite.current) {
+      skipUrlWrite.current = false;
+      return;
+    }
+    const next = `/${searchFromForm(form, theme)}`;
+    if (`${location.pathname}${location.search}` !== next) {
+      navigate(next, { replace: true });
+    }
+  }, [form, theme, location.pathname, location.search, navigate, shareId]);
+
+  useEffect(() => {
+    if (!shareId || loadedShare.current === shareId) {
+      return;
+    }
+
+    loadedShare.current = shareId;
+    setBusy(true);
+    setError(null);
+    void getShare(shareId)
+      .then(async (payload) => {
+        const next = formFromPayload(payload);
+        setForm(next);
+        if (formHasRequiredDates(next)) {
+          const data = await calculateHours(toPayload(next));
+          setResult(data);
+        }
+      })
+      .catch((ex: unknown) => {
+        setError(ex instanceof Error ? ex.message : "Não foi possível abrir o link.");
+      })
+      .finally(() => setBusy(false));
+  }, [shareId]);
+
+  useEffect(() => {
+    if (shareId || !formHasRequiredDates(form) || result) {
+      return;
+    }
+    if (new URLSearchParams(location.search).size === 0) {
+      return;
+    }
+
+    setBusy(true);
+    void calculateHours(toPayload(form))
+      .then(setResult)
+      .catch((ex: unknown) => {
+        setError(ex instanceof Error ? ex.message : "Não foi possível calcular.");
+      })
+      .finally(() => setBusy(false));
+    // Initial deep-link calculation only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function update<K extends keyof FormState>(key: K, value: FormState[K]) {
+    edited.current = true;
+    setForm((current) => ({ ...current, [key]: value }));
+    setShareUrl(null);
+  }
+
+  function onText(event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
+    const { name, value } = event.target;
+    update(name as keyof FormState, value);
+  }
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      setResult(await calculateHours(toPayload(form)));
+    } catch (ex) {
+      setResult(null);
+      setError(ex instanceof Error ? ex.message : "Não foi possível calcular.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onShare() {
+    setBusy(true);
+    setError(null);
+    try {
+      const created = await createShare(toPayload(form));
+      const url = `${window.location.origin}${created.path}`;
+      setShareUrl(url);
+      edited.current = false;
+      await navigator.clipboard.writeText(url);
+      navigate(created.path, { replace: true });
+    } catch (ex) {
+      setError(ex instanceof Error ? ex.message : "Não foi possível encurtar o link.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="app">
+      <header className="masthead">
+        <div>
+          <p className="kicker">Dev.Time.Tracker · .NET 10 · calendário real</p>
+          <h1>Dev.Time.Tracker</h1>
+          <p className="lede">
+            Calcula horas de experiência profissional dia a dia e devolve um título
+            de ranking a partir dessas horas. Variáveis omitidas não são inventadas.
+            Todos os parâmetros ficam na URL; o link curto recupera o mesmo formulário.
+          </p>
+        </div>
+        <ThemeToggle />
+      </header>
+
+      <form className="ledger" onSubmit={onSubmit}>
+        <section>
+          <h2>Período e local</h2>
+          <div className="grid">
+            <label>Data inicial
+              <input type="date" name="startDate" required value={form.startDate} onChange={onText} />
+            </label>
+            <label>Data final
+              <input type="date" name="endDate" required value={form.endDate} onChange={onText} />
+            </label>
+            <label className="wide">Local de trabalho
+              <input type="text" name="location" placeholder="São Paulo, SP, Brasil" required value={form.location} onChange={onText} />
+            </label>
+          </div>
+        </section>
+
+        <section>
+          <h2>Jornada</h2>
+          <div className="grid">
+            <label>Horas diárias
+              <input type="number" name="dailyHours" min={0} max={24} step={0.25} placeholder="8" value={form.dailyHours} onChange={onText} />
+            </label>
+            <label>Dias da semana
+              <input type="text" name="weekdays" placeholder="seg, ter, qua, qui, sex" value={form.weekdays} onChange={onText} />
+            </label>
+            <label>Horas extras
+              <input type="number" name="overtimeHours" min={0} step={0.25} placeholder="deixe vazio se não houver" value={form.overtimeHours} onChange={onText} />
+            </label>
+            <label>Periodicidade das extras
+              <select name="overtimePeriodicity" value={form.overtimePeriodicity} onChange={onText}>
+                <option value="">não informado</option>
+                <option value="day">por dia</option>
+                <option value="week">por semana</option>
+                <option value="month">por mês</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section>
+          <h2>Produtividade e férias</h2>
+          <div className="grid">
+            <label>Tempo produtivo (%)
+              <input type="number" name="productivityPercent" min={0} max={100} step={0.1} placeholder="70" value={form.productivityPercent} onChange={onText} />
+            </label>
+            <label>Atividade principal (%)
+              <input type="number" name="primaryActivityPercent" min={0} max={100} step={0.1} placeholder="80" value={form.primaryActivityPercent} onChange={onText} />
+            </label>
+            <label>Dias de férias por ano
+              <input type="number" name="vacationDaysPerYear" min={0} max={365} step={1} placeholder="30" value={form.vacationDaysPerYear} onChange={onText} />
+            </label>
+            <label className="check">
+              <input
+                type="checkbox"
+                name="includeOptionalHolidays"
+                checked={form.includeOptionalHolidays}
+                onChange={(event) => update("includeOptionalHolidays", event.target.checked)}
+              />
+              Incluir pontos facultativos brasileiros (Carnaval e Corpus Christi)
+            </label>
+          </div>
+        </section>
+
+        <section>
+          <h2>Períodos explícitos (opcional)</h2>
+          <label>Férias gozadas
+            <textarea name="vacationPeriods" rows={2} placeholder="2023-01-02:2023-01-31:férias anuais" value={form.vacationPeriods} onChange={onText} />
+          </label>
+          <label>Afastamentos ou ausências
+            <textarea name="leavePeriods" rows={2} placeholder="2022-03-01:2022-03-15:licença médica" value={form.leavePeriods} onChange={onText} />
+          </label>
+          <label>Feriados municipais extras (cidade fora do catálogo)
+            <textarea name="additionalHolidays" rows={2} placeholder="2024-08-15:Padroeira da cidade" value={form.additionalHolidays} onChange={onText} />
+          </label>
+          <p className="hint">Use uma linha por intervalo no formato <code>AAAA-MM-DD:AAAA-MM-DD:motivo</code>. Feriados extras: <code>AAAA-MM-DD:Nome</code>.</p>
+        </section>
+
+        <section>
+          <h2>Ranking (título com base nas horas)</h2>
+          <div className="grid">
+            <label>N (Hmax = N × 10³)
+              <input type="number" name="rankingN" min={0.0001} step={0.1} value={form.rankingN} onChange={onText} />
+            </label>
+            <label>p (curvatura)
+              <input type="number" name="rankingP" min={0.0001} step={0.1} value={form.rankingP} onChange={onText} />
+            </label>
+            <label>XP por hora
+              <input type="number" name="xpPerHour" min={0.0001} step={1} value={form.xpPerHour} onChange={onText} />
+            </label>
+          </div>
+          <p className="hint">O título usa as horas da atividade principal (ou produtivas/brutas, se as anteriores não existirem). Padrão: N=10, p=2, XP/h=100.</p>
+        </section>
+
+        <div className="actions">
+          <button type="submit" disabled={busy}>Calcular com calendário real</button>
+          <button type="button" className="ghost" onClick={() => setForm(exampleForm)}>Preencher exemplo (São Paulo)</button>
+          <button type="button" className="ghost" onClick={() => { setForm(emptyForm); setResult(null); setShareUrl(null); }}>Limpar</button>
+          <button type="button" className="ghost" onClick={() => void onShare()} disabled={busy}>Copiar link curto</button>
+        </div>
+      </form>
+
+      {shareUrl && (
+        <p className="share-box hint">Link curto copiado: <a href={shareUrl}>{shareUrl}</a></p>
+      )}
+      {error && <div className="error">{error}</div>}
+      {result && <ResultPanel data={result} />}
+    </div>
+  );
+}

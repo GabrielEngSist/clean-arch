@@ -9,13 +9,17 @@ Requer **.NET SDK 10** (`global.json`: 10.0.400).
 ```bash
 dotnet test Dev.Time.Tracker.slnx
 dotnet run --project src/Dev.Time.Tracker.Api
+cd src/Dev.Time.Tracker.Web && npm install && npm run dev
 dotnet run --project src/Dev.Time.Tracker.Cli -- --json samples/example-sao-paulo.json
 dotnet run --project src/Dev.Time.Tracker.Cli -- --played-hours 2500
 ```
 
+No VS Code, use o compound **API + Web**.
+
 | Superfície | Endereço / comando |
 |---|---|
-| UI | http://localhost:5230 |
+| UI (React) | http://localhost:5173 |
+| API | http://localhost:5230 |
 | OpenAPI | http://localhost:5230/openapi/v1.json |
 | CLI (ajuda) | `dotnet run --project src/Dev.Time.Tracker.Cli -- --help` |
 | Exemplos HTTP | `requests/CalculateHours.http`, `requests/CalculateRanking.http` |
@@ -28,6 +32,8 @@ dotnet run --project src/Dev.Time.Tracker.Cli -- --played-hours 2500
 | `POST` | `/api/calculate-hours` | Horas no calendário + ranking |
 | `POST` | `/api/ranking` | Ranking a partir de `playedHours` |
 | `GET` | `/api/ranking/curves?n=10` | Tabela `T(i)` para vários `p` |
+| `POST` | `/api/shares` | Cria um id curto com os parâmetros |
+| `GET` | `/api/shares/{id}` | Recupera os parâmetros do link curto |
 
 `POST /api/calculate-hours` (campos omitidos entram como pendência, com a fórmula):
 
@@ -120,12 +126,15 @@ Periods: `YYYY-MM-DD:YYYY-MM-DD:reason`, separated by `;`.
 ## Arquitetura
 
 ```
-src/Dev.Time.Tracker.Api             UI estática + endpoints
+src/Dev.Time.Tracker.Web             SPA React (Vite) — tema LoL Math, query string e /s/{id}
+src/Dev.Time.Tracker.Api             endpoints apenas
 src/Dev.Time.Tracker.Cli             relatório em texto
 src/Dev.Time.Tracker.Contracts       DTOs
 src/Dev.Time.Tracker.Application     caso de uso (MediatR)
 src/Dev.Time.Tracker.Domain          calendário, horas, ranking
-src/Dev.Time.Tracker.Infrastructure  feriados (Brasil + Nager.Date)
+src/Dev.Time.Tracker.Infrastructure  feriados (Brasil + Nager.Date) e links curtos
 tests/Dev.Time.Tracker.UnitTests
 samples/                             JSON de exemplo
 ```
+
+A SPA sincroniza o formulário com a query string (`startDate`, `location`, `theme`, …). **Copiar link curto** grava os parâmetros em `POST /api/shares` e devolve `http://localhost:5173/s/{id}`. Node 25 está pinado em `src/Dev.Time.Tracker.Web/.nvmrc`.

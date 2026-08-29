@@ -290,6 +290,8 @@ FakesAssemblies/
 # Node.js Tools for Visual Studio
 .ntvs_analysis.dat
 node_modules/
+src/Dev.Time.Tracker.Web/dist/
+src/Dev.Time.Tracker.Api/App_Data/
 
 # Visual Studio 6 build log
 *.plg

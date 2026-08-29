@@ -1,5 +1,6 @@
 using Dev.Time.Tracker.Application.Common.Interfaces;
 using Dev.Time.Tracker.Infrastructure.Holidays;
+using Dev.Time.Tracker.Infrastructure.Shares;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Dev.Time.Tracker.Infrastructure;
@@ -16,6 +17,7 @@ public static class DependencyInjection
         });
 
         services.AddSingleton<IHolidayCatalog, HolidayCatalog>();
+        services.AddSingleton<IShareStore, FileShareStore>();
         return services;
     }
 }

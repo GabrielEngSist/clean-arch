@@ -13,10 +13,14 @@
     },
     "files.watcherExclude": {
         "**/bin/**": true,
-        "**/obj/**": true
+        "**/obj/**": true,
+        "**/node_modules/**": true,
+        "**/dist/**": true
     },
     "search.exclude": {
         "**/bin": true,
-        "**/obj": true
+        "**/obj": true,
+        "**/node_modules": true,
+        "**/dist": true
     }
 }

@@ -113,6 +113,34 @@
             "problemMatcher": "$msCompile"
         },
         {
+            "label": "watch-web",
+            "command": "npm",
+            "type": "process",
+            "args": [
+                "run",
+                "dev"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/src/Dev.Time.Tracker.Web"
+            },
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "vite",
+                "pattern": {
+                    "regexp": "^$"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": ".*(VITE|vite).*",
+                    "endsPattern": ".*(Local:|ready in).*"
+                }
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            }
+        },
+        {
             "label": "watch-api",
             "command": "dotnet",
             "type": "process",

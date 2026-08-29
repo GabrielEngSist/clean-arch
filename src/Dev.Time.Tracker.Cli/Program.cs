@@ -1,6 +1,6 @@
 ﻿using System.Text.Json;
 using Dev.Time.Tracker.Application;
-using Dev.Time.Tracker.Application.CalcularHoras;
+using Dev.Time.Tracker.Application.CalculateHours;
 using Dev.Time.Tracker.Contracts;
 using Dev.Time.Tracker.Infrastructure;
 using Dev.Time.Tracker.Domain.Ranking;
@@ -17,40 +17,40 @@ var jsonOpts = new JsonSerializerOptions
 
 if (args.Any(a => a is "-h" or "--help"))
 {
-    ImprimirAjuda();
+    PrintHelp();
     return 0;
 }
 
-Dictionary<string, string> mapaArgs;
+Dictionary<string, string> argsMap;
 try
 {
-    mapaArgs = ParseArgs(args);
+    argsMap = ParseArgs(args);
 }
 catch (Exception ex)
 {
     Console.Error.WriteLine(ex.Message);
-    ImprimirAjuda();
+    PrintHelp();
     return 1;
 }
 
-if (mapaArgs.TryGetValue("horas-jogadas", out var horasJogadasTexto) && !mapaArgs.ContainsKey("inicio"))
+if (argsMap.TryGetValue("played-hours", out var playedHoursText) && !argsMap.ContainsKey("start"))
 {
     try
     {
-        var horas = double.Parse(horasJogadasTexto, System.Globalization.CultureInfo.InvariantCulture);
-        var xp = mapaArgs.TryGetValue("xp-por-hora", out var xpTexto)
-            ? double.Parse(xpTexto, System.Globalization.CultureInfo.InvariantCulture)
-            : CalculadoraRanking.XpPorHoraPadrao;
-        var n = mapaArgs.TryGetValue("ranking-n", out var nTexto)
-            ? double.Parse(nTexto, System.Globalization.CultureInfo.InvariantCulture)
-            : CalculadoraRanking.NPadrao;
-        var p = mapaArgs.TryGetValue("ranking-p", out var pTexto)
-            ? double.Parse(pTexto, System.Globalization.CultureInfo.InvariantCulture)
-            : CalculadoraRanking.PPadrao;
+        var hours = double.Parse(playedHoursText, System.Globalization.CultureInfo.InvariantCulture);
+        var xp = argsMap.TryGetValue("xp-per-hour", out var xpText)
+            ? double.Parse(xpText, System.Globalization.CultureInfo.InvariantCulture)
+            : RankingCalculator.DefaultXpPerHour;
+        var n = argsMap.TryGetValue("ranking-n", out var nText)
+            ? double.Parse(nText, System.Globalization.CultureInfo.InvariantCulture)
+            : RankingCalculator.DefaultN;
+        var p = argsMap.TryGetValue("ranking-p", out var pText)
+            ? double.Parse(pText, System.Globalization.CultureInfo.InvariantCulture)
+            : RankingCalculator.DefaultP;
 
-        var ranking = CalculadoraRanking.Calcular(horas, xp, n, p, "horas jogadas");
+        var ranking = RankingCalculator.Calculate(hours, xp, n, p, "horas jogadas");
         Console.OutputEncoding = System.Text.Encoding.UTF8;
-        Console.WriteLine(ranking.Relatorio);
+        Console.WriteLine(ranking.Report);
         return 0;
     }
     catch (Exception ex)
@@ -60,15 +60,15 @@ if (mapaArgs.TryGetValue("horas-jogadas", out var horasJogadasTexto) && !mapaArg
     }
 }
 
-CalcularHorasRequest request;
+CalculateHoursRequest request;
 try
 {
-    request = await CarregarRequestAsync(args, jsonOpts, mapaArgs);
+    request = await LoadRequestAsync(args, jsonOpts, argsMap);
 }
 catch (Exception ex)
 {
     Console.Error.WriteLine(ex.Message);
-    ImprimirAjuda();
+    PrintHelp();
     return 1;
 }
 
@@ -81,10 +81,10 @@ var handler = host.Services.GetRequiredService<ISender>();
 
 try
 {
-    var query = Mapear(request);
-    var resultado = await handler.Send(query);
+    var query = Map(request);
+    var result = await handler.Send(query);
     Console.OutputEncoding = System.Text.Encoding.UTF8;
-    Console.WriteLine(resultado.Relatorio);
+    Console.WriteLine(result.Report);
     return 0;
 }
 catch (Exception ex)
@@ -93,221 +93,221 @@ catch (Exception ex)
     return 1;
 }
 
-static async Task<CalcularHorasRequest> CarregarRequestAsync(
+static async Task<CalculateHoursRequest> LoadRequestAsync(
     string[] args,
     JsonSerializerOptions jsonOpts,
-    Dictionary<string, string> mapa)
+    Dictionary<string, string> map)
 {
-    CalcularHorasRequest request;
+    CalculateHoursRequest request;
 
-    if (mapa.TryGetValue("json", out var caminhoJson))
+    if (map.TryGetValue("json", out var jsonPath))
     {
-        var json = await File.ReadAllTextAsync(caminhoJson);
-        request = JsonSerializer.Deserialize<CalcularHorasRequest>(json, jsonOpts)
+        var json = await File.ReadAllTextAsync(jsonPath);
+        request = JsonSerializer.Deserialize<CalculateHoursRequest>(json, jsonOpts)
                   ?? throw new InvalidOperationException("Não foi possível ler o JSON informado.");
     }
     else
     {
-        request = new CalcularHorasRequest();
+        request = new CalculateHoursRequest();
     }
 
-    if (mapa.TryGetValue("inicio", out var inicio))
+    if (map.TryGetValue("start", out var start))
     {
-        request.DataInicial = DateOnly.Parse(inicio);
+        request.StartDate = DateOnly.Parse(start);
     }
 
-    if (mapa.TryGetValue("fim", out var fim))
+    if (map.TryGetValue("end", out var end))
     {
-        request.DataFinal = DateOnly.Parse(fim);
+        request.EndDate = DateOnly.Parse(end);
     }
 
-    if (mapa.TryGetValue("local", out var local))
+    if (map.TryGetValue("location", out var location))
     {
-        request.Local = local;
+        request.Location = location;
     }
 
-    if (mapa.TryGetValue("horas-diarias", out var horas))
+    if (map.TryGetValue("daily-hours", out var dailyHours))
     {
-        request.HorasDiarias = decimal.Parse(horas, System.Globalization.CultureInfo.InvariantCulture);
+        request.DailyHours = decimal.Parse(dailyHours, System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    if (mapa.TryGetValue("dias", out var dias))
+    if (map.TryGetValue("weekdays", out var weekdays))
     {
-        request.DiasDaSemana = dias;
+        request.Weekdays = weekdays;
     }
 
-    if (mapa.TryGetValue("produtivo", out var produtivo))
+    if (map.TryGetValue("productivity", out var productivity))
     {
-        request.PercentualProdutivo = decimal.Parse(produtivo, System.Globalization.CultureInfo.InvariantCulture);
+        request.ProductivityPercent = decimal.Parse(productivity, System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    if (mapa.TryGetValue("atividade-principal", out var principal))
+    if (map.TryGetValue("primary-activity", out var primaryActivity))
     {
-        request.PercentualAtividadePrincipal = decimal.Parse(principal, System.Globalization.CultureInfo.InvariantCulture);
+        request.PrimaryActivityPercent = decimal.Parse(primaryActivity, System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    if (mapa.TryGetValue("extras", out var extras))
+    if (map.TryGetValue("overtime", out var overtime))
     {
-        request.HorasExtras = decimal.Parse(extras, System.Globalization.CultureInfo.InvariantCulture);
+        request.OvertimeHours = decimal.Parse(overtime, System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    if (mapa.TryGetValue("extras-periodo", out var periodo))
+    if (map.TryGetValue("overtime-period", out var overtimePeriod))
     {
-        request.PeriodicidadeHorasExtras = periodo;
+        request.OvertimePeriodicity = overtimePeriod;
     }
 
-    if (mapa.TryGetValue("ferias", out var ferias))
+    if (map.TryGetValue("vacation-days-per-year", out var vacationDaysPerYear))
     {
-        request.DiasDeFeriasPorAno = decimal.Parse(ferias, System.Globalization.CultureInfo.InvariantCulture);
+        request.VacationDaysPerYear = decimal.Parse(vacationDaysPerYear, System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    if (mapa.TryGetValue("ranking-n", out var rankingN))
+    if (map.TryGetValue("ranking-n", out var rankingN))
     {
         request.RankingN = decimal.Parse(rankingN, System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    if (mapa.TryGetValue("ranking-p", out var rankingP))
+    if (map.TryGetValue("ranking-p", out var rankingP))
     {
         request.RankingP = decimal.Parse(rankingP, System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    if (mapa.TryGetValue("xp-por-hora", out var xpPorHora))
+    if (map.TryGetValue("xp-per-hour", out var xpPerHour))
     {
-        request.XpPorHora = decimal.Parse(xpPorHora, System.Globalization.CultureInfo.InvariantCulture);
+        request.XpPerHour = decimal.Parse(xpPerHour, System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    if (mapa.ContainsKey("sem-facultativos"))
+    if (map.ContainsKey("exclude-optional-holidays"))
     {
-        request.IncluirPontosFacultativos = false;
+        request.IncludeOptionalHolidays = false;
     }
 
-    if (mapa.TryGetValue("afastamentos", out var afastamentos))
+    if (map.TryGetValue("leave-periods", out var leaveDays))
     {
-        request.Afastamentos = afastamentos
+        request.LeavePeriods = leaveDays
             .Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-            .Select(ParsePeriodo)
+            .Select(ParsePeriod)
             .ToList();
     }
 
-    if (mapa.TryGetValue("periodos-ferias", out var periodosFerias))
+    if (map.TryGetValue("vacation-periods", out var vacationPeriods))
     {
-        request.PeriodosDeFerias = periodosFerias
+        request.VacationPeriods = vacationPeriods
             .Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-            .Select(ParsePeriodo)
+            .Select(ParsePeriod)
             .ToList();
     }
 
     return request;
 }
 
-static PeriodoRequest ParsePeriodo(string texto)
+static PeriodRequest ParsePeriod(string text)
 {
-    var partes = texto.Split(':', StringSplitOptions.TrimEntries);
-    if (partes.Length < 2)
+    var parts = text.Split(':', StringSplitOptions.TrimEntries);
+    if (parts.Length < 2)
     {
-        throw new ArgumentException($"Período inválido: '{texto}'. Use AAAA-MM-DD:AAAA-MM-DD:motivo.");
+        throw new ArgumentException($"Período inválido: '{text}'. Use AAAA-MM-DD:AAAA-MM-DD:motivo.");
     }
 
-    return new PeriodoRequest
+    return new PeriodRequest
     {
-        Inicio = DateOnly.Parse(partes[0]),
-        Fim = DateOnly.Parse(partes[1]),
-        Motivo = partes.Length > 2 ? partes[2] : null
+        Start = DateOnly.Parse(parts[0]),
+        End = DateOnly.Parse(parts[1]),
+        Reason = parts.Length > 2 ? parts[2] : null
     };
 }
 
 static Dictionary<string, string> ParseArgs(string[] args)
 {
-    var mapa = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     for (var i = 0; i < args.Length; i++)
     {
-        var atual = args[i];
-        if (!atual.StartsWith("--", StringComparison.Ordinal))
+        var current = args[i];
+        if (!current.StartsWith("--", StringComparison.Ordinal))
         {
             continue;
         }
 
-        var nome = atual[2..];
-        if (nome is "sem-facultativos" or "help")
+        var name = current[2..];
+        if (name is "exclude-optional-holidays" or "help")
         {
-            mapa[nome] = "true";
+            map[name] = "true";
             continue;
         }
 
         if (i + 1 >= args.Length)
         {
-            throw new ArgumentException($"A opção --{nome} exige um valor.");
+            throw new ArgumentException($"A opção --{name} exige um valor.");
         }
 
-        mapa[nome] = args[++i];
+        map[name] = args[++i];
     }
 
-    return mapa;
+    return map;
 }
 
-static CalcularHorasQuery Mapear(CalcularHorasRequest request) => new()
+static CalculateHoursQuery Map(CalculateHoursRequest request) => new()
 {
-    DataInicial = request.DataInicial,
-    DataFinal = request.DataFinal,
-    Local = request.Local,
-    Cidade = request.Cidade,
-    Estado = request.Estado,
-    Pais = request.Pais,
-    HorasDiarias = request.HorasDiarias,
-    DiasDaSemana = request.DiasDaSemana,
-    DiasDaSemanaLista = request.DiasDaSemanaLista,
-    PercentualProdutivo = request.PercentualProdutivo,
-    PercentualAtividadePrincipal = request.PercentualAtividadePrincipal,
-    HorasExtras = request.HorasExtras,
-    PeriodicidadeHorasExtras = request.PeriodicidadeHorasExtras,
-    DiasDeFeriasPorAno = request.DiasDeFeriasPorAno,
-    PeriodosDeFerias = request.PeriodosDeFerias?
-        .Select(p => new PeriodoEntrada { Inicio = p.Inicio, Fim = p.Fim, Motivo = p.Motivo })
+    StartDate = request.StartDate,
+    EndDate = request.EndDate,
+    Location = request.Location,
+    City = request.City,
+    State = request.State,
+    Country = request.Country,
+    DailyHours = request.DailyHours,
+    Weekdays = request.Weekdays,
+    WeekdayList = request.WeekdayList,
+    ProductivityPercent = request.ProductivityPercent,
+    PrimaryActivityPercent = request.PrimaryActivityPercent,
+    OvertimeHours = request.OvertimeHours,
+    OvertimePeriodicity = request.OvertimePeriodicity,
+    VacationDaysPerYear = request.VacationDaysPerYear,
+    VacationPeriods = request.VacationPeriods?
+        .Select(p => new PeriodInput { Start = p.Start, End = p.End, Reason = p.Reason })
         .ToList(),
-    Afastamentos = request.Afastamentos?
-        .Select(p => new PeriodoEntrada { Inicio = p.Inicio, Fim = p.Fim, Motivo = p.Motivo })
+    LeavePeriods = request.LeavePeriods?
+        .Select(p => new PeriodInput { Start = p.Start, End = p.End, Reason = p.Reason })
         .ToList(),
-        IncluirPontosFacultativos = request.IncluirPontosFacultativos,
-        FeriadosAdicionais = request.FeriadosAdicionais?
-            .Select(f => new FeriadoEntrada { Data = f.Data, Nome = f.Nome })
+        IncludeOptionalHolidays = request.IncludeOptionalHolidays,
+        AdditionalHolidays = request.AdditionalHolidays?
+            .Select(f => new HolidayInput { Date = f.Date, Name = f.Name })
             .ToList(),
         RankingN = request.RankingN,
         RankingP = request.RankingP,
-        XpPorHora = request.XpPorHora
+        XpPerHour = request.XpPerHour
     };
 
-static void ImprimirAjuda()
+static void PrintHelp()
 {
     Console.WriteLine("""
-        Dev.Time.Tracker — cálculo de horas de experiência profissional (.NET 10)
+        Dev.Time.Tracker — professional experience hours (.NET 10)
 
-        Uso:
-          dotnet run --project src/Dev.Time.Tracker.Cli -- [opções]
+        Usage:
+          dotnet run --project src/Dev.Time.Tracker.Cli -- [options]
 
-        Opções:
-          --inicio AAAA-MM-DD
-          --fim AAAA-MM-DD
-          --local "Cidade, Estado, País"
-          --horas-diarias 8
-          --dias "seg,ter,qua,qui,sex"
-          --produtivo 70
-          --atividade-principal 80
-          --extras 2
-          --extras-periodo dia|semana|mes
-          --ferias 30
-          --periodos-ferias "2023-01-02:2023-01-31:férias"
-          --afastamentos "2022-03-01:2022-03-15:licença"
-          --sem-facultativos
+        Options:
+          --start YYYY-MM-DD
+          --end YYYY-MM-DD
+          --location "City, State, Country"
+          --daily-hours 8
+          --weekdays "mon,tue,wed,thu,fri"
+          --productivity 70
+          --primary-activity 80
+          --overtime 2
+          --overtime-period day|week|month
+          --vacation-days-per-year 30
+          --vacation-periods "2023-01-02:2023-01-31:vacation"
+          --leave-periods "2022-03-01:2022-03-15:leave"
+          --exclude-optional-holidays
           --ranking-n 10
           --ranking-p 2
-          --xp-por-hora 100
-          --horas-jogadas 2500
-          --json arquivo.json
+          --xp-per-hour 100
+          --played-hours 2500
+          --json file.json
 
-        Só ranking (sem calendário):
-          --horas-jogadas 2500 --xp-por-hora 100 --ranking-n 10 --ranking-p 2
+        Ranking only (no calendar):
+          --played-hours 2500 --xp-per-hour 100 --ranking-n 10 --ranking-p 2
 
-        Variáveis omitidas não são inventadas: entram no relatório como pendências,
-        com a fórmula parametrizada correspondente.
+        Omitted variables are not invented: they appear in the report as pending
+        items, with the corresponding parameterized formula.
         """);
 }

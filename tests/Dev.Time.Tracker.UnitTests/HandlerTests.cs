@@ -1,54 +1,54 @@
-using Dev.Time.Tracker.Application.CalcularHoras;
+using Dev.Time.Tracker.Application.CalculateHours;
 using Dev.Time.Tracker.Application.Common.Interfaces;
-using Dev.Time.Tracker.Domain.Calendario;
+using Dev.Time.Tracker.Domain.Calendar;
 
 namespace Dev.Time.Tracker.UnitTests;
 
 public class HandlerTests
 {
     [Fact]
-    public async Task Lista_variaveis_ausentes_sem_inventar_valores()
+    public async Task Lists_missing_variables_without_inventing_values()
     {
-        var handler = new CalcularHorasHandler(new CatalogoVazio());
+        var handler = new CalculateHoursHandler(new EmptyHolidayCatalog());
 
-        var resultado = await handler.Handle(new CalcularHorasQuery
+        var result = await handler.Handle(new CalculateHoursQuery
         {
-            DataInicial = new DateOnly(2024, 1, 1),
-            DataFinal = new DateOnly(2024, 1, 31),
-            DiasDaSemana = "seg-sex",
-            HorasDiarias = 8
+            StartDate = new DateOnly(2024, 1, 1),
+            EndDate = new DateOnly(2024, 1, 31),
+            Weekdays = "seg-sex",
+            DailyHours = 8
         }, CancellationToken.None);
 
-        Assert.Contains(resultado.VariaveisAusentes, v => v.Nome == "Local de trabalho");
-        Assert.Contains(resultado.VariaveisAusentes, v => v.Nome == "Percentual produtivo");
-        Assert.Contains(resultado.VariaveisAusentes, v => v.Nome == "Horas extras");
-        Assert.Contains(resultado.VariaveisAusentes, v => v.Nome == "Férias");
-        Assert.Null(resultado.Totais.TotalHorasExtras);
-        Assert.Null(resultado.Totais.TotalHorasProdutivas);
-        Assert.True(resultado.Totais.TotalHorasNormais > 0);
+        Assert.Contains(result.MissingVariables, v => v.Name == "Local de trabalho");
+        Assert.Contains(result.MissingVariables, v => v.Name == "Percentual produtivo");
+        Assert.Contains(result.MissingVariables, v => v.Name == "Horas extras");
+        Assert.Contains(result.MissingVariables, v => v.Name == "Férias");
+        Assert.Null(result.Totals.TotalOvertimeHours);
+        Assert.Null(result.Totals.TotalProductiveHours);
+        Assert.True(result.Totals.TotalRegularHours > 0);
     }
 
     [Fact]
-    public async Task Recusa_datas_invertidas()
+    public async Task Rejects_inverted_dates()
     {
-        var handler = new CalcularHorasHandler(new CatalogoVazio());
+        var handler = new CalculateHoursHandler(new EmptyHolidayCatalog());
 
-        await Assert.ThrowsAsync<ArgumentException>(() => handler.Handle(new CalcularHorasQuery
+        await Assert.ThrowsAsync<ArgumentException>(() => handler.Handle(new CalculateHoursQuery
         {
-            DataInicial = new DateOnly(2024, 12, 31),
-            DataFinal = new DateOnly(2024, 1, 1)
+            StartDate = new DateOnly(2024, 12, 31),
+            EndDate = new DateOnly(2024, 1, 1)
         }, CancellationToken.None));
     }
 
-    private sealed class CatalogoVazio : ICatalogoFeriados
+    private sealed class EmptyHolidayCatalog : IHolidayCatalog
     {
-        public Task<ConsultaFeriados> ConsultarAsync(
-            Domain.Localizacao.LocalTrabalho? local,
-            DateOnly inicio,
-            DateOnly fim,
-            bool incluirPontosFacultativos,
-            IReadOnlyList<Feriado> extras,
+        public Task<HolidayQueryResult> QueryAsync(
+            Domain.Location.Workplace? workplace,
+            DateOnly start,
+            DateOnly end,
+            bool includeOptionalHolidays,
+            IReadOnlyList<Holiday> extras,
             CancellationToken cancellationToken)
-            => Task.FromResult(new ConsultaFeriados([], [], false, false, false));
+            => Task.FromResult(new HolidayQueryResult([], [], false, false, false));
     }
 }

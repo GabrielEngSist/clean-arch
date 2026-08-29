@@ -1,37 +1,37 @@
-using Dev.Time.Tracker.Domain.Jornada;
-using Dev.Time.Tracker.Domain.Localizacao;
+using Dev.Time.Tracker.Domain.WorkSchedule;
+using Dev.Time.Tracker.Domain.Location;
 
 namespace Dev.Time.Tracker.UnitTests;
 
 public class ParserTests
 {
     [Fact]
-    public void Interpreta_jornada_segunda_a_sexta()
+    public void Parses_monday_through_friday_schedule()
     {
-        var dias = DiasDaSemanaParser.Interpretar("seg a sex", null);
+        var days = WeekdaysParser.Parse("seg a sex", null);
 
-        Assert.NotNull(dias);
-        Assert.Equal(5, dias.Count);
-        Assert.Contains(DayOfWeek.Monday, dias);
-        Assert.Contains(DayOfWeek.Friday, dias);
-        Assert.DoesNotContain(DayOfWeek.Saturday, dias);
+        Assert.NotNull(days);
+        Assert.Equal(5, days.Count);
+        Assert.Contains(DayOfWeek.Monday, days);
+        Assert.Contains(DayOfWeek.Friday, days);
+        Assert.DoesNotContain(DayOfWeek.Saturday, days);
     }
 
     [Fact]
-    public void Interpreta_dias_uteis()
+    public void Parses_weekdays_alias()
     {
-        var dias = DiasDaSemanaParser.Interpretar("dias úteis", null);
-        Assert.Equal(5, dias!.Count);
+        var days = WeekdaysParser.Parse("dias úteis", null);
+        Assert.Equal(5, days!.Count);
     }
 
     [Fact]
-    public void Interpreta_local_brasileiro()
+    public void Parses_brazilian_location()
     {
-        var resultado = LocalTrabalhoParser.Interpretar("São Paulo, SP, Brasil", null, null, null);
+        var result = WorkplaceParser.Parse("São Paulo, SP, Brasil", null, null, null);
 
-        Assert.NotNull(resultado.Local);
-        Assert.Equal("BR", resultado.Local.CodigoPais);
-        Assert.Equal("SP", resultado.Local.Uf);
-        Assert.Equal("São Paulo", resultado.Local.Cidade);
+        Assert.NotNull(result.Workplace);
+        Assert.Equal("BR", result.Workplace.CountryCode);
+        Assert.Equal("SP", result.Workplace.StateCode);
+        Assert.Equal("São Paulo", result.Workplace.City);
     }
 }

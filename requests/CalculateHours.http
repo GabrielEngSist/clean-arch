@@ -1,0 +1,13 @@
+POST http://localhost:5230/api/calculate-hours
+Content-Type: application/json
+
+{
+  "startDate": "2024-07-08",
+  "endDate": "2024-07-12",
+  "location": "São Paulo, SP, Brasil",
+  "dailyHours": 8,
+  "weekdays": "seg-sex",
+  "productivityPercent": 70,
+  "primaryActivityPercent": 80,
+  "vacationDaysPerYear": 0
+}

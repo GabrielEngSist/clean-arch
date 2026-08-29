@@ -1,162 +1,162 @@
-const form = document.getElementById("formulario");
-const resultado = document.getElementById("resultado");
-const erro = document.getElementById("erro");
+const form = document.getElementById("form");
+const result = document.getElementById("result");
+const error = document.getElementById("error");
 
-document.getElementById("exemplo").addEventListener("click", () => {
-  form.dataInicial.value = "2020-01-15";
-  form.dataFinal.value = "2024-12-31";
-  form.local.value = "São Paulo, SP, Brasil";
-  form.horasDiarias.value = "8";
-  form.diasDaSemana.value = "seg, ter, qua, qui, sex";
-  form.horasExtras.value = "2";
-  form.periodicidadeHorasExtras.value = "semana";
-  form.percentualProdutivo.value = "70";
-  form.percentualAtividadePrincipal.value = "80";
-  form.diasDeFeriasPorAno.value = "30";
-  form.incluirPontosFacultativos.checked = true;
-  form.periodosDeFerias.value = "";
-  form.afastamentos.value = "";
-  form.feriadosAdicionais.value = "";
+document.getElementById("example").addEventListener("click", () => {
+  form.startDate.value = "2020-01-15";
+  form.endDate.value = "2024-12-31";
+  form.location.value = "São Paulo, SP, Brasil";
+  form.dailyHours.value = "8";
+  form.weekdays.value = "seg, ter, qua, qui, sex";
+  form.overtimeHours.value = "2";
+  form.overtimePeriodicity.value = "week";
+  form.productivityPercent.value = "70";
+  form.primaryActivityPercent.value = "80";
+  form.vacationDaysPerYear.value = "30";
+  form.includeOptionalHolidays.checked = true;
+  form.vacationPeriods.value = "";
+  form.leavePeriods.value = "";
+  form.additionalHolidays.value = "";
   form.rankingN.value = "10";
   form.rankingP.value = "2";
-  form.xpPorHora.value = "100";
+  form.xpPerHour.value = "100";
 });
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  erro.hidden = true;
-  resultado.hidden = true;
+  error.hidden = true;
+  result.hidden = true;
 
-  const corpo = montarPayload();
+  const body = buildPayload();
 
   try {
-    const resposta = await fetch("/api/calcular", {
+    const response = await fetch("/api/calculate-hours", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(corpo)
+      body: JSON.stringify(body)
     });
 
-    const dados = await resposta.json();
-    if (!resposta.ok) {
-      throw new Error(dados.erro || "Não foi possível calcular.");
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || "Não foi possível calcular.");
     }
 
-    resultado.innerHTML = render(dados);
-    resultado.hidden = false;
-    resultado.scrollIntoView({ behavior: "smooth", block: "start" });
+    result.innerHTML = render(data);
+    result.hidden = false;
+    result.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (ex) {
-    erro.textContent = ex.message;
-    erro.hidden = false;
+    error.textContent = ex.message;
+    error.hidden = false;
   }
 });
 
-function montarPayload() {
-  const vazioParaNulo = (valor) => (valor === "" ? null : valor);
-  const numero = (valor) => (valor === "" ? null : Number(valor));
+function buildPayload() {
+  const emptyToNull = (value) => (value === "" ? null : value);
+  const toNumber = (value) => (value === "" ? null : Number(value));
 
   return {
-    dataInicial: form.dataInicial.value,
-    dataFinal: form.dataFinal.value,
-    local: vazioParaNulo(form.local.value),
-    horasDiarias: numero(form.horasDiarias.value),
-    diasDaSemana: vazioParaNulo(form.diasDaSemana.value),
-    percentualProdutivo: numero(form.percentualProdutivo.value),
-    percentualAtividadePrincipal: numero(form.percentualAtividadePrincipal.value),
-    horasExtras: numero(form.horasExtras.value),
-    periodicidadeHorasExtras: vazioParaNulo(form.periodicidadeHorasExtras.value),
-    diasDeFeriasPorAno: numero(form.diasDeFeriasPorAno.value),
-    incluirPontosFacultativos: form.incluirPontosFacultativos.checked,
-    periodosDeFerias: parsePeriodos(form.periodosDeFerias.value),
-    afastamentos: parsePeriodos(form.afastamentos.value),
-    feriadosAdicionais: parseFeriados(form.feriadosAdicionais.value),
-    rankingN: numero(form.rankingN.value),
-    rankingP: numero(form.rankingP.value),
-    xpPorHora: numero(form.xpPorHora.value)
+    startDate: form.startDate.value,
+    endDate: form.endDate.value,
+    location: emptyToNull(form.location.value),
+    dailyHours: toNumber(form.dailyHours.value),
+    weekdays: emptyToNull(form.weekdays.value),
+    productivityPercent: toNumber(form.productivityPercent.value),
+    primaryActivityPercent: toNumber(form.primaryActivityPercent.value),
+    overtimeHours: toNumber(form.overtimeHours.value),
+    overtimePeriodicity: emptyToNull(form.overtimePeriodicity.value),
+    vacationDaysPerYear: toNumber(form.vacationDaysPerYear.value),
+    includeOptionalHolidays: form.includeOptionalHolidays.checked,
+    vacationPeriods: parsePeriods(form.vacationPeriods.value),
+    leavePeriods: parsePeriods(form.leavePeriods.value),
+    additionalHolidays: parseHolidays(form.additionalHolidays.value),
+    rankingN: toNumber(form.rankingN.value),
+    rankingP: toNumber(form.rankingP.value),
+    xpPerHour: toNumber(form.xpPerHour.value)
   };
 }
 
-function parsePeriodos(texto) {
-  return texto
+function parsePeriods(text) {
+  return text
     .split(/\n|;/)
-    .map((linha) => linha.trim())
+    .map((line) => line.trim())
     .filter(Boolean)
-    .map((linha) => {
-      const [inicio, fim, motivo] = linha.split(":").map((x) => x.trim());
-      return { inicio, fim, motivo: motivo || null };
+    .map((line) => {
+      const [start, end, reason] = line.split(":").map((x) => x.trim());
+      return { start, end, reason: reason || null };
     });
 }
 
-function parseFeriados(texto) {
-  return texto
+function parseHolidays(text) {
+  return text
     .split(/\n|;/)
-    .map((linha) => linha.trim())
+    .map((line) => line.trim())
     .filter(Boolean)
-    .map((linha) => {
-      const [data, ...resto] = linha.split(":");
-      return { data: data.trim(), nome: resto.join(":").trim() || "Feriado informado" };
+    .map((line) => {
+      const [date, ...remainder] = line.split(":");
+      return { date: date.trim(), name: remainder.join(":").trim() || "Feriado informado" };
     });
 }
 
-function fmt(valor) {
-  if (valor === null || valor === undefined) {
+function fmt(value) {
+  if (value === null || value === undefined) {
     return "não calculado";
   }
-  return Number(valor).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  return Number(value).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
 }
 
-function render(dados) {
-  const totais = [
-    ["Dias úteis possíveis", dados.totais.totalDiasUteisPossiveis],
-    ["Dias efetivamente trabalhados", dados.totais.totalDiasEfetivamenteTrabalhados],
-    ["Horas normais", fmt(dados.totais.totalHorasNormais)],
-    ["Horas extras", fmt(dados.totais.totalHorasExtras)],
-    ["Horas brutas", fmt(dados.totais.totalHorasBrutas)],
-    ["Horas produtivas", fmt(dados.totais.totalHorasProdutivas)],
-    ["Horas da atividade principal", fmt(dados.totais.totalHorasAtividadePrincipal)]
+function render(data) {
+  const totals = [
+    ["Dias úteis possíveis", data.totals.totalPossibleWorkdays],
+    ["Dias efetivamente trabalhados", data.totals.totalDaysActuallyWorked],
+    ["Horas normais", fmt(data.totals.totalRegularHours)],
+    ["Horas extras", fmt(data.totals.totalOvertimeHours)],
+    ["Horas brutas", fmt(data.totals.totalGrossHours)],
+    ["Horas produtivas", fmt(data.totals.totalProductiveHours)],
+    ["Horas da atividade principal", fmt(data.totals.totalPrimaryActivityHours)]
   ];
 
-  const ausentes = (dados.variaveisAusentes || [])
-    .map((v) => `<li class="aviso"><strong>${esc(v.nome)}</strong><div>${esc(v.descricao)}</div>${v.formulaParametrizada ? `<div class="hint">${esc(v.formulaParametrizada)}</div>` : ""}</li>`)
+  const missing = (data.missingVariables || [])
+    .map((v) => `<li class="warning"><strong>${escapeHtml(v.name)}</strong><div>${escapeHtml(v.description)}</div>${v.parameterizedFormula ? `<div class="hint">${escapeHtml(v.parameterizedFormula)}</div>` : ""}</li>`)
     .join("");
 
-  const avisos = (dados.avisos || []).map((a) => `<li class="aviso">${esc(a)}</li>`).join("");
+  const warnings = (data.warnings || []).map((a) => `<li class="warning">${escapeHtml(a)}</li>`).join("");
 
-  const etapas = (dados.etapas || [])
+  const steps = (data.steps || [])
     .map((e) => `
       <li>
-        <div><span class="num">${e.numero}.</span><strong>${esc(e.titulo)}</strong> — <span class="valor">${fmt(e.valor)} ${esc(e.unidade || "")}</span></div>
-        <p>${esc(e.descricao)}</p>
-        <ul>${(e.detalhes || []).map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
+        <div><span class="num">${e.number}.</span><strong>${escapeHtml(e.title)}</strong> — <span class="value">${fmt(e.value)} ${escapeHtml(e.unit || "")}</span></div>
+        <p>${escapeHtml(e.description)}</p>
+        <ul>${(e.details || []).map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul>
       </li>`)
     .join("");
 
-  const feriados = (dados.feriados || [])
-    .filter((f) => f.caiuEmDiaUtil)
-    .map((f) => `<li class="feriado">${esc(f.data)} — ${esc(f.nome)} (${esc(f.abrangencia)}${f.facultativo ? ", facultativo" : ""})</li>`)
+  const holidays = (data.holidays || [])
+    .filter((f) => f.fellOnWorkday)
+    .map((f) => `<li class="holiday">${escapeHtml(f.date)} — ${escapeHtml(f.name)} (${escapeHtml(f.scope)}${f.optional ? ", facultativo" : ""})</li>`)
     .join("");
 
-  const ranking = dados.ranking
+  const ranking = data.ranking
     ? `
-      <div class="titulo-rank">
+      <div class="rank-title">
         <span>Título</span>
-        <strong>${esc(dados.ranking.titulo)}</strong>
-        <p>${fmt(dados.ranking.progressoNoRanking)}% neste ranking · ${fmt(dados.ranking.progressoAteImortal)}% até Imortal</p>
-        <p>Próximo: ${esc(dados.ranking.proximoTitulo || "Nenhum")} · faltam ${fmt(dados.ranking.horasRestantes)} h (${fmt(dados.ranking.xpRestante)} XP)</p>
-        ${dados.ranking.eImortal ? `<p>XP excedente: ${fmt(dados.ranking.xpExcedente)}</p>` : ""}
-        <p class="hint">Horas jogadas: ${fmt(dados.ranking.horasJogadas || dados.ranking.horas)} (${esc(dados.ranking.horasUtilizadasDe)}) · XP total: ${fmt(dados.ranking.xpTotal)} · Hmax: ${fmt(dados.ranking.hmax)}</p>
+        <strong>${escapeHtml(data.ranking.title)}</strong>
+        <p>${fmt(data.ranking.progressInRanking)}% neste ranking · ${fmt(data.ranking.progressToImmortal)}% até Imortal</p>
+        <p>Próximo: ${escapeHtml(data.ranking.nextTitle || "Nenhum")} · faltam ${fmt(data.ranking.remainingHours)} h (${fmt(data.ranking.remainingXp)} XP)</p>
+        ${data.ranking.isImmortal ? `<p>XP excedente: ${fmt(data.ranking.excessXp)}</p>` : ""}
+        <p class="hint">Horas jogadas: ${fmt(data.ranking.playedHours || data.ranking.hours)} (${escapeHtml(data.ranking.hoursUsedFrom)}) · XP total: ${fmt(data.ranking.totalXp)} · Hmax: ${fmt(data.ranking.hmax)}</p>
       </div>
-      <div class="totais">
-        <div class="total"><span>XP atual do ranking</span><strong>${fmt(dados.ranking.xpAtualDoRanking)}</strong></div>
-        <div class="total"><span>XP do próximo ranking</span><strong>${fmt(dados.ranking.xpProximoRanking)}</strong></div>
-        <div class="total"><span>XP restante</span><strong>${fmt(dados.ranking.xpRestante)}</strong></div>
-        <div class="total"><span>Horas restantes</span><strong>${fmt(dados.ranking.horasRestantes)}</strong></div>
+      <div class="totals">
+        <div class="total"><span>XP atual do ranking</span><strong>${fmt(data.ranking.currentRankingXp)}</strong></div>
+        <div class="total"><span>XP do próximo ranking</span><strong>${fmt(data.ranking.nextRankingXp)}</strong></div>
+        <div class="total"><span>XP restante</span><strong>${fmt(data.ranking.remainingXp)}</strong></div>
+        <div class="total"><span>Horas restantes</span><strong>${fmt(data.ranking.remainingHours)}</strong></div>
       </div>
-      ${dados.ranking.tabela ? `
+      ${data.ranking.table ? `
         <h2>Tabela de limites</h2>
-        <table class="limites">
+        <table class="thresholds">
           <thead><tr><th>Ranking</th><th>Índice</th><th>Horas mínimas</th><th>XP mínimo</th></tr></thead>
           <tbody>
-            ${dados.ranking.tabela.map((l) => `<tr class="${l.indice === dados.ranking.indice ? "atual" : ""}"><td>${esc(l.ranking || l.titulo)}</td><td>${l.indice}</td><td>${fmt(l.horasMinimas)}</td><td>${fmt(l.xpMinimo)}</td></tr>`).join("")}
+            ${data.ranking.table.map((l) => `<tr class="${l.index === data.ranking.index ? "current" : ""}"><td>${escapeHtml(l.ranking || l.title)}</td><td>${l.index}</td><td>${fmt(l.minimumHours)}</td><td>${fmt(l.minimumXp)}</td></tr>`).join("")}
           </tbody>
         </table>` : ""}`
     : "";
@@ -164,21 +164,21 @@ function render(dados) {
   return `
     ${ranking}
     <h2>Totais</h2>
-    <div class="totais">
-      ${totais.map(([rotulo, valor]) => `<div class="total"><span>${rotulo}</span><strong>${valor}</strong></div>`).join("")}
+    <div class="totals">
+      ${totals.map(([label, value]) => `<div class="total"><span>${label}</span><strong>${value}</strong></div>`).join("")}
     </div>
-    ${ausentes ? `<h2>Variáveis não informadas</h2><ul class="avisos">${ausentes}</ul>` : ""}
-    ${avisos ? `<h2>Avisos</h2><ul class="avisos">${avisos}</ul>` : ""}
+    ${missing ? `<h2>Variáveis não informadas</h2><ul class="warnings">${missing}</ul>` : ""}
+    ${warnings ? `<h2>Avisos</h2><ul class="warnings">${warnings}</ul>` : ""}
     <h2>Etapas</h2>
-    <ol class="etapas">${etapas}</ol>
-    ${feriados ? `<h2>Feriados em dia da jornada</h2><ul class="feriados">${feriados}</ul>` : ""}
+    <ol class="steps">${steps}</ol>
+    ${holidays ? `<h2>Feriados em dia da jornada</h2><ul class="holidays">${holidays}</ul>` : ""}
     <h2>Relatório completo</h2>
-    <pre class="relatorio">${esc(dados.relatorio || "")}</pre>
+    <pre class="report">${escapeHtml(data.report || "")}</pre>
   `;
 }
 
-function esc(texto) {
-  return String(texto ?? "")
+function escapeHtml(text) {
+  return String(text ?? "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")

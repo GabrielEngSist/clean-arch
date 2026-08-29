@@ -20,18 +20,18 @@
       </p>
     </header>
 
-    <form id="formulario" class="ledger">
+    <form id="form" class="ledger">
       <section>
         <h2>Período e local</h2>
         <div class="grid">
           <label>Data inicial
-            <input type="date" name="dataInicial" required>
+            <input type="date" name="startDate" required>
           </label>
           <label>Data final
-            <input type="date" name="dataFinal" required>
+            <input type="date" name="endDate" required>
           </label>
           <label class="wide">Local de trabalho
-            <input type="text" name="local" placeholder="São Paulo, SP, Brasil" required>
+            <input type="text" name="location" placeholder="São Paulo, SP, Brasil" required>
           </label>
         </div>
       </section>
@@ -40,20 +40,20 @@
         <h2>Jornada</h2>
         <div class="grid">
           <label>Horas diárias
-            <input type="number" name="horasDiarias" min="0" max="24" step="0.25" placeholder="8">
+            <input type="number" name="dailyHours" min="0" max="24" step="0.25" placeholder="8">
           </label>
           <label>Dias da semana
-            <input type="text" name="diasDaSemana" placeholder="seg, ter, qua, qui, sex">
+            <input type="text" name="weekdays" placeholder="seg, ter, qua, qui, sex">
           </label>
           <label>Horas extras
-            <input type="number" name="horasExtras" min="0" step="0.25" placeholder="deixe vazio se não houver">
+            <input type="number" name="overtimeHours" min="0" step="0.25" placeholder="deixe vazio se não houver">
           </label>
           <label>Periodicidade das extras
-            <select name="periodicidadeHorasExtras">
+            <select name="overtimePeriodicity">
               <option value="">não informado</option>
-              <option value="dia">por dia</option>
-              <option value="semana">por semana</option>
-              <option value="mes">por mês</option>
+              <option value="day">por dia</option>
+              <option value="week">por semana</option>
+              <option value="month">por mês</option>
             </select>
           </label>
         </div>
@@ -63,16 +63,16 @@
         <h2>Produtividade e férias</h2>
         <div class="grid">
           <label>Tempo produtivo (%)
-            <input type="number" name="percentualProdutivo" min="0" max="100" step="0.1" placeholder="70">
+            <input type="number" name="productivityPercent" min="0" max="100" step="0.1" placeholder="70">
           </label>
           <label>Atividade principal (%)
-            <input type="number" name="percentualAtividadePrincipal" min="0" max="100" step="0.1" placeholder="80">
+            <input type="number" name="primaryActivityPercent" min="0" max="100" step="0.1" placeholder="80">
           </label>
           <label>Dias de férias por ano
-            <input type="number" name="diasDeFeriasPorAno" min="0" max="365" step="1" placeholder="30">
+            <input type="number" name="vacationDaysPerYear" min="0" max="365" step="1" placeholder="30">
           </label>
           <label class="check">
-            <input type="checkbox" name="incluirPontosFacultativos" checked>
+            <input type="checkbox" name="includeOptionalHolidays" checked>
             Incluir pontos facultativos brasileiros (Carnaval e Corpus Christi)
           </label>
         </div>
@@ -81,13 +81,13 @@
       <section>
         <h2>Períodos explícitos (opcional)</h2>
         <label>Férias gozadas
-          <textarea name="periodosDeFerias" rows="2" placeholder="2023-01-02:2023-01-31:férias anuais"></textarea>
+          <textarea name="vacationPeriods" rows="2" placeholder="2023-01-02:2023-01-31:férias anuais"></textarea>
         </label>
         <label>Afastamentos ou ausências
-          <textarea name="afastamentos" rows="2" placeholder="2022-03-01:2022-03-15:licença médica"></textarea>
+          <textarea name="leavePeriods" rows="2" placeholder="2022-03-01:2022-03-15:licença médica"></textarea>
         </label>
         <label>Feriados municipais extras (cidade fora do catálogo)
-          <textarea name="feriadosAdicionais" rows="2" placeholder="2024-08-15:Padroeira da cidade"></textarea>
+          <textarea name="additionalHolidays" rows="2" placeholder="2024-08-15:Padroeira da cidade"></textarea>
         </label>
         <p class="hint">Use uma linha por intervalo no formato <code>AAAA-MM-DD:AAAA-MM-DD:motivo</code>. Feriados extras: <code>AAAA-MM-DD:Nome</code>.</p>
       </section>
@@ -102,7 +102,7 @@
             <input type="number" name="rankingP" min="0.0001" step="0.1" value="2">
           </label>
           <label>XP por hora
-            <input type="number" name="xpPorHora" min="0.0001" step="1" value="100">
+            <input type="number" name="xpPerHour" min="0.0001" step="1" value="100">
           </label>
         </div>
         <p class="hint">O título usa as horas da atividade principal (ou produtivas/brutas, se as anteriores não existirem). Padrão: N=10, p=2, XP/h=100.</p>
@@ -110,12 +110,12 @@
 
       <div class="actions">
         <button type="submit">Calcular com calendário real</button>
-        <button type="button" id="exemplo" class="ghost">Preencher exemplo (São Paulo)</button>
+        <button type="button" id="example" class="ghost">Preencher exemplo (São Paulo)</button>
       </div>
     </form>
 
-    <div id="erro" class="erro" hidden></div>
-    <div id="resultado" hidden></div>
+    <div id="error" class="erro" hidden></div>
+    <div id="result" hidden></div>
   </div>
   <script src="/js/app.js"></script>
 </body>

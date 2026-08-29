@@ -1,5 +1,5 @@
 using Dev.Time.Tracker.Application.Common.Interfaces;
-using Dev.Time.Tracker.Infrastructure.Feriados;
+using Dev.Time.Tracker.Infrastructure.Holidays;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Dev.Time.Tracker.Infrastructure;
@@ -15,7 +15,7 @@ public static class DependencyInjection
             client.DefaultRequestHeaders.UserAgent.ParseAdd("Dev.Time.Tracker/1.0");
         });
 
-        services.AddSingleton<ICatalogoFeriados, CatalogoFeriados>();
+        services.AddSingleton<IHolidayCatalog, HolidayCatalog>();
         return services;
     }
 }

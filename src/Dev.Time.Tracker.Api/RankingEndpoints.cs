@@ -7,57 +7,57 @@ public static class RankingEndpoints
 {
     public static WebApplication MapRankingEndpoints(this WebApplication app)
     {
-        app.MapPost("/api/ranking", Calcular)
-            .WithName("CalcularRanking")
-            .WithSummary("Calcula o título de ranking a partir de horas jogadas, XP/h, N e p.");
+        app.MapPost("/api/ranking", Calculate)
+            .WithName("CalculateRanking")
+            .WithSummary("Calculates the ranking title from played hours, XP/h, N and p.");
 
-        app.MapGet("/api/ranking/curvas", Curvas)
-            .WithName("CompararCurvasRanking")
-            .WithSummary("Compara os limites T(i) para vários valores de p, com N informado.");
+        app.MapGet("/api/ranking/curves", Curves)
+            .WithName("CompareRankingCurves")
+            .WithSummary("Compares T(i) thresholds for several p values, given N.");
 
         return app;
     }
 
-    private static IResult Calcular(RankingRequest request)
+    private static IResult Calculate(RankingRequest request)
     {
         try
         {
-            var resultado = CalculadoraRanking.Calcular(
-                request.HorasJogadas,
-                request.XpPorHora ?? CalculadoraRanking.XpPorHoraPadrao,
-                request.N ?? CalculadoraRanking.NPadrao,
-                request.P ?? CalculadoraRanking.PPadrao,
-                request.OrigemDasHoras ?? "horas jogadas");
+            var result = RankingCalculator.Calculate(
+                request.PlayedHours,
+                request.XpPerHour ?? RankingCalculator.DefaultXpPerHour,
+                request.N ?? RankingCalculator.DefaultN,
+                request.P ?? RankingCalculator.DefaultP,
+                request.HoursSource ?? "horas jogadas");
 
-            return Results.Ok(RankingResposta.De(resultado));
+            return Results.Ok(RankingResponse.From(result));
         }
         catch (ArgumentException ex)
         {
-            return Results.BadRequest(new { erro = ex.Message });
+            return Results.BadRequest(new { error = ex.Message });
         }
     }
 
-    private static IResult Curvas(double n = 10)
+    private static IResult Curves(double n = 10)
     {
         if (n <= 0)
         {
-            return Results.BadRequest(new { erro = "N deve ser maior que zero." });
+            return Results.BadRequest(new { error = "N must be greater than zero." });
         }
 
         double[] ps = [1, 1.5, 2, 2.5, 3];
-        var comparacao = CalculadoraRanking.CompararCurvas(n, ps);
+        var comparison = RankingCalculator.CompareCurves(n, ps);
         return Results.Ok(new
         {
             n,
             hmax = n * 1_000d,
-            curvas = comparacao.Select(kv => new
+            curves = comparison.Select(kv => new
             {
                 p = kv.Key,
-                limites = kv.Value.Select(l => new
+                thresholds = kv.Value.Select(l => new
                 {
-                    ranking = l.Titulo,
-                    indice = l.Indice,
-                    horasMinimas = l.HorasMinimas
+                    ranking = l.Title,
+                    index = l.Index,
+                    minimumHours = l.MinimumHours
                 })
             })
         });

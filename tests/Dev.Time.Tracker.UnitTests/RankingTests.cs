@@ -5,81 +5,81 @@ namespace Dev.Time.Tracker.UnitTests;
 public class RankingTests
 {
     [Fact]
-    public void Exemplo_oficial_2500_horas_e_fanatico()
+    public void Official_2500_hours_example_is_fanatic()
     {
-        var r = CalculadoraRanking.Calcular(2500, 100, 10, 2, "exemplo");
+        var r = RankingCalculator.Calculate(2500, 100, 10, 2, "exemplo");
         var t6 = 10_000d * 36d / 169d;
         var t7 = 10_000d * 49d / 169d;
 
         Assert.Equal(10_000, r.Hmax);
-        Assert.Equal(1_000_000, r.XpImortal);
-        Assert.Equal(250_000, r.XpTotal);
-        Assert.Equal(6, r.Indice);
-        Assert.Equal("Fanático", r.Titulo);
-        Assert.Equal("Especialista", r.ProximoTitulo);
-        Assert.False(r.EImortal);
-        Assert.Equal(t6 * 100, r.XpAtualDoRanking, 8);
-        Assert.Equal(t7 * 100, r.XpProximoRanking!.Value, 8);
-        Assert.Equal((t7 * 100) - 250_000, r.XpRestante, 8);
-        Assert.Equal(t7 - 2500, r.HorasRestantes, 8);
-        Assert.Equal(((250_000 - t6 * 100) / (t7 * 100 - t6 * 100)) * 100, r.ProgressoNoRanking, 8);
-        Assert.Equal(25, r.ProgressoAteImortal);
+        Assert.Equal(1_000_000, r.ImmortalXp);
+        Assert.Equal(250_000, r.TotalXp);
+        Assert.Equal(6, r.Index);
+        Assert.Equal("Fanático", r.Title);
+        Assert.Equal("Especialista", r.NextTitle);
+        Assert.False(r.IsImmortal);
+        Assert.Equal(t6 * 100, r.CurrentRankingXp, 8);
+        Assert.Equal(t7 * 100, r.NextRankingXp!.Value, 8);
+        Assert.Equal((t7 * 100) - 250_000, r.RemainingXp, 8);
+        Assert.Equal(t7 - 2500, r.RemainingHours, 8);
+        Assert.Equal(((250_000 - t6 * 100) / (t7 * 100 - t6 * 100)) * 100, r.ProgressInRanking, 8);
+        Assert.Equal(25, r.ProgressToImmortal);
     }
 
     [Fact]
-    public void Iniciante_com_poucas_horas()
+    public void Beginner_with_few_hours()
     {
-        var r = CalculadoraRanking.Calcular(10, 100, 10, 2, "teste");
-        Assert.Equal("Iniciante", r.Titulo);
-        Assert.Equal(0, r.Indice);
-        Assert.Equal("Novato", r.ProximoTitulo);
-        Assert.True(r.HorasRestantes > 0);
+        var r = RankingCalculator.Calculate(10, 100, 10, 2, "teste");
+        Assert.Equal("Iniciante", r.Title);
+        Assert.Equal(0, r.Index);
+        Assert.Equal("Novato", r.NextTitle);
+        Assert.True(r.RemainingHours > 0);
     }
 
     [Fact]
-    public void Intermediario_coincide_com_fanatico()
+    public void Intermediate_matches_fanatic_at_2500()
     {
-        var r = CalculadoraRanking.Calcular(2500, 100, 10, 2, "teste");
-        Assert.Equal("Fanático", r.Titulo);
+        var r = RankingCalculator.Calculate(2500, 100, 10, 2, "teste");
+        Assert.Equal("Fanático", r.Title);
     }
 
     [Fact]
-    public void Proximo_de_imortal_e_grao_mestre()
+    public void Near_immortal_is_grand_master()
     {
-        var r = CalculadoraRanking.Calcular(9500, 100, 10, 2, "teste");
-        Assert.Equal("Grão Mestre", r.Titulo);
-        Assert.Equal("Imortal", r.ProximoTitulo);
-        Assert.True(r.HorasRestantes > 0);
-        Assert.True(r.ProgressoAteImortal > 90);
+        var r = RankingCalculator.Calculate(9500, 100, 10, 2, "teste");
+        Assert.Equal("Grão Mestre", r.Title);
+        Assert.Equal("Imortal", r.NextTitle);
+        Assert.True(r.RemainingHours > 0);
+        Assert.True(r.ProgressToImmortal > 90);
     }
 
     [Fact]
-    public void Acima_de_imortal_estabiliza_com_excedente()
+    public void Above_immortal_stabilizes_with_excess_xp()
     {
-        var r = CalculadoraRanking.Calcular(12_000, 100, 10, 2, "teste");
-        Assert.Equal("Imortal", r.Titulo);
-        Assert.True(r.EImortal);
-        Assert.Equal(100, r.ProgressoNoRanking);
-        Assert.Equal(100, r.ProgressoAteImortal);
-        Assert.Null(r.ProximoTitulo);
-        Assert.Equal(0, r.XpRestante);
-        Assert.Equal(0, r.HorasRestantes);
-        Assert.Equal(200_000, r.XpExcedente);
+        var r = RankingCalculator.Calculate(12_000, 100, 10, 2, "teste");
+        Assert.Equal("Imortal", r.Title);
+        Assert.True(r.IsImmortal);
+        Assert.Equal(100, r.ProgressInRanking);
+        Assert.Equal(100, r.ProgressToImmortal);
+        Assert.Null(r.NextTitle);
+        Assert.Equal(0, r.RemainingXp);
+        Assert.Equal(0, r.RemainingHours);
+        Assert.Equal(200_000, r.ExcessXp);
     }
 
     [Fact]
-    public void T_de_zero_e_imortal_batem_os_extremos()
+    public void Threshold_zero_and_immortal_match_extremes()
     {
-        Assert.Equal(0, CalculadoraRanking.LimiteHoras(0, 10_000, 2));
-        Assert.Equal(10_000, CalculadoraRanking.LimiteHoras(13, 10_000, 2));
+        Assert.Equal(0, RankingCalculator.MinimumHoursThreshold(0, 10_000, 2));
+        Assert.Equal(10_000, RankingCalculator.MinimumHoursThreshold(13, 10_000, 2));
     }
 
     [Fact]
-    public void Curva_maior_atrasa_os_rankings_intermediarios()
+    public void Higher_curve_delays_intermediate_rankings()
     {
-        var p1 = CalculadoraRanking.LimiteHoras(7, 10_000, 1);
-        var p2 = CalculadoraRanking.LimiteHoras(7, 10_000, 2);
-        var p3 = CalculadoraRanking.LimiteHoras(7, 10_000, 3);
+        var p1 = RankingCalculator.MinimumHoursThreshold(7, 10_000, 1);
+        var p2 = RankingCalculator.MinimumHoursThreshold(7, 10_000, 2);
+        var p3 = RankingCalculator.MinimumHoursThreshold(7, 10_000, 3);
 
         Assert.True(p3 < p2);
         Assert.True(p2 < p1);

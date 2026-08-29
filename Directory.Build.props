@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- This repo has no MAUI/Android/iOS workloads; skip the broken resolver on this SDK. -->
+    <MSBuildEnableWorkloadResolver>false</MSBuildEnableWorkloadResolver>
+    <RestoreUseStaticGraphEvaluation>true</RestoreUseStaticGraphEvaluation>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,13 @@
+POST http://localhost:5230/api/ranking
+Content-Type: application/json
+
+{
+  "playedHours": 2500,
+  "xpPerHour": 100,
+  "n": 10,
+  "p": 2
+}
+
+###
+
+GET http://localhost:5230/api/ranking/curves?n=10

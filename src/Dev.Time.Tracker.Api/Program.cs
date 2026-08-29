@@ -13,7 +13,7 @@ var app = builder.Build();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapOpenApi();
-app.MapCalculoEndpoints();
+app.MapCalculationEndpoints();
 app.MapRankingEndpoints();
 
 app.Run();

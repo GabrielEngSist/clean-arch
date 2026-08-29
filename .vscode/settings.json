@@ -1,16 +1,22 @@
 {
-  "dotnet.defaultSolution": "Dev.Time.Tracker.slnx",
-  "csharp.debug.console": "integratedTerminal",
-  "csharp.debug.stopAtEntry": false,
-  "csharp.debug.justMyCode": true,
-  "csharp.debug.symbolOptions.searchMicrosoftSymbolServer": false,
-  "csharp.debug.logging.diagnosticsLog.debugEngineLogging": false,
-  "files.watcherExclude": {
-    "**/bin/**": true,
-    "**/obj/**": true
-  },
-  "search.exclude": {
-    "**/bin": true,
-    "**/obj": true
-  }
+    "dotnet.defaultSolution": "Dev.Time.Tracker.slnx",
+    "csharp.debug.console": "integratedTerminal",
+    "csharp.debug.stopAtEntry": false,
+    "csharp.debug.justMyCode": true,
+    "csharp.debug.symbolOptions.searchMicrosoftSymbolServer": false,
+    "csharp.debug.logging.diagnosticsLog.debugEngineLogging": false,
+    "terminal.integrated.env.osx": {
+        "DOTNET_SYSTEM_NET_DISABLEIPV6": "1",
+        "DOTNET_SKIP_WORKLOAD_INTEGRITY_CHECK": "1",
+        "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+        "NUGET_CERT_REVOCATION_MODE": "offline"
+    },
+    "files.watcherExclude": {
+        "**/bin/**": true,
+        "**/obj/**": true
+    },
+    "search.exclude": {
+        "**/bin": true,
+        "**/obj": true
+    }
 }

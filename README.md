@@ -9,8 +9,8 @@ Requer **.NET SDK 10** (`global.json`: 10.0.400).
 ```bash
 dotnet test Dev.Time.Tracker.slnx
 dotnet run --project src/Dev.Time.Tracker.Api
-dotnet run --project src/Dev.Time.Tracker.Cli -- --json samples/exemplo-sao-paulo.json
-dotnet run --project src/Dev.Time.Tracker.Cli -- --horas-jogadas 2500
+dotnet run --project src/Dev.Time.Tracker.Cli -- --json samples/example-sao-paulo.json
+dotnet run --project src/Dev.Time.Tracker.Cli -- --played-hours 2500
 ```
 
 | Superfície | Endereço / comando |
@@ -18,47 +18,47 @@ dotnet run --project src/Dev.Time.Tracker.Cli -- --horas-jogadas 2500
 | UI | http://localhost:5230 |
 | OpenAPI | http://localhost:5230/openapi/v1.json |
 | CLI (ajuda) | `dotnet run --project src/Dev.Time.Tracker.Cli -- --help` |
-| Exemplos HTTP | `requests/CalcularHoras.http`, `requests/CalcularRanking.http` |
+| Exemplos HTTP | `requests/CalculateHours.http`, `requests/CalculateRanking.http` |
 
 ## API
 
 | Método | Rota | Função |
 |---|---|---|
-| `GET` | `/api/saude` | Health check |
-| `POST` | `/api/calcular` | Horas no calendário + ranking |
-| `POST` | `/api/ranking` | Ranking a partir de `horasJogadas` |
-| `GET` | `/api/ranking/curvas?n=10` | Tabela `T(i)` para vários `p` |
+| `GET` | `/api/health` | Health check |
+| `POST` | `/api/calculate-hours` | Horas no calendário + ranking |
+| `POST` | `/api/ranking` | Ranking a partir de `playedHours` |
+| `GET` | `/api/ranking/curves?n=10` | Tabela `T(i)` para vários `p` |
 
-`POST /api/calcular` (campos omitidos entram como pendência, com a fórmula):
+`POST /api/calculate-hours` (campos omitidos entram como pendência, com a fórmula):
 
 ```json
 {
-  "dataInicial": "2020-01-15",
-  "dataFinal": "2024-12-31",
-  "local": "São Paulo, SP, Brasil",
-  "horasDiarias": 8,
-  "diasDaSemana": "seg, ter, qua, qui, sex",
-  "percentualProdutivo": 70,
-  "percentualAtividadePrincipal": 80,
-  "horasExtras": 2,
-  "periodicidadeHorasExtras": "semana",
-  "diasDeFeriasPorAno": 30,
-  "periodosDeFerias": [{ "inicio": "2023-01-02", "fim": "2023-01-31", "motivo": "férias" }],
-  "afastamentos": [{ "inicio": "2022-03-01", "fim": "2022-03-15", "motivo": "licença" }],
-  "incluirPontosFacultativos": true,
-  "feriadosAdicionais": [{ "data": "2024-11-20", "nome": "Municipal extra" }],
+  "startDate": "2020-01-15",
+  "endDate": "2024-12-31",
+  "location": "São Paulo, SP, Brasil",
+  "dailyHours": 8,
+  "weekdays": "seg, ter, qua, qui, sex",
+  "productivityPercent": 70,
+  "primaryActivityPercent": 80,
+  "overtimeHours": 2,
+  "overtimePeriodicity": "semana",
+  "vacationDaysPerYear": 30,
+  "vacationPeriods": [{ "start": "2023-01-02", "end": "2023-01-31", "reason": "férias" }],
+  "leavePeriods": [{ "start": "2022-03-01", "end": "2022-03-15", "reason": "licença" }],
+  "includeOptionalHolidays": true,
+  "additionalHolidays": [{ "date": "2024-11-20", "name": "Municipal extra" }],
   "rankingN": 10,
   "rankingP": 2,
-  "xpPorHora": 100
+  "xpPerHour": 100
 }
 ```
 
-`local` pode ser substituído por `cidade`, `estado` e `pais`. Dias da semana aceitam `seg-sex`, `seg a sex` ou lista. Horas extras: `dia`, `semana` ou `mes`.
+`location` pode ser substituído por `city`, `state` e `country`. Dias da semana aceitam `seg-sex`, `seg a sex` ou lista. Horas extras: `dia`, `semana`, `mes` (ou `day`, `week`, `month`).
 
 `POST /api/ranking`:
 
 ```json
-{ "horasJogadas": 2500, "xpPorHora": 100, "n": 10, "p": 2 }
+{ "playedHours": 2500, "xpPerHour": 100, "n": 10, "p": 2 }
 ```
 
 ## Horas
@@ -102,20 +102,20 @@ Usa horas da **atividade principal**, senão produtivas, senão brutas. Imortal 
 
 Exemplo oficial (2500 h): **Fanático**, 250 000 / 1 000 000 XP, ~48% no rank, 25% até Imortal, ~399 h até Especialista.
 
-`p = 1` espaça os títulos de forma linear; `p > 1` deixa o começo barato e o Imortal caro. Limites por `p`: `GET /api/ranking/curvas?n=10`.
+`p = 1` espaça os títulos de forma linear; `p > 1` deixa o começo barato e o Imortal caro. Limites por `p`: `GET /api/ranking/curves?n=10`.
 
 ## CLI
 
 ```
---inicio --fim --local --horas-diarias --dias
---produtivo --atividade-principal
---extras --extras-periodo dia|semana|mes
---ferias --periodos-ferias --afastamentos
---sem-facultativos --json
---ranking-n --ranking-p --xp-por-hora --horas-jogadas
+--start --end --location --daily-hours --weekdays
+--productivity --primary-activity
+--overtime --overtime-period day|week|month
+--vacation-days-per-year --vacation-periods --leave-periods
+--exclude-optional-holidays --json
+--ranking-n --ranking-p --xp-per-hour --played-hours
 ```
 
-Períodos: `AAAA-MM-DD:AAAA-MM-DD:motivo`, separados por `;`.
+Periods: `YYYY-MM-DD:YYYY-MM-DD:reason`, separated by `;`.
 
 ## Arquitetura
 

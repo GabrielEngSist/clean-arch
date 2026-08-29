@@ -146,7 +146,7 @@ button.ghost {
   background: #f8ebe3;
 }
 
-.totais {
+.totals {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
@@ -173,13 +173,13 @@ button.ghost {
   letter-spacing: 0.04em;
 }
 
-.etapas, .avisos, .feriados {
+.steps, .warnings, .holidays {
   list-style: none;
   padding: 0;
   margin: 0 0 24px;
 }
 
-.etapas li, .aviso, .feriado {
+.steps li, .warning, .holiday {
   border-bottom: 1px solid var(--rule);
   padding: 14px 0;
 }
@@ -190,12 +190,12 @@ button.ghost {
   margin-right: 8px;
 }
 
-.valor {
+.value {
   font-family: "IBM Plex Mono", monospace;
   color: var(--moss);
 }
 
-.relatorio {
+.report {
   white-space: pre-wrap;
   font-family: "IBM Plex Mono", monospace;
   font-size: 0.78rem;
@@ -206,7 +206,7 @@ button.ghost {
   overflow: auto;
 }
 
-.titulo-rank {
+.rank-title {
   border: 2px solid var(--ink);
   padding: 20px 22px;
   margin: 28px 0 8px;
@@ -214,7 +214,7 @@ button.ghost {
   color: var(--sheet);
 }
 
-.titulo-rank span {
+.rank-title span {
   font-family: "IBM Plex Mono", monospace;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -222,33 +222,33 @@ button.ghost {
   color: #e7c9a5;
 }
 
-.titulo-rank strong {
+.rank-title strong {
   display: block;
   font-family: Fraunces, serif;
   font-size: clamp(2rem, 5vw, 3rem);
   margin: 6px 0 10px;
 }
 
-.titulo-rank p { margin: 4px 0; color: #f3ead7; }
-.titulo-rank .hint { color: #d6cbb8; }
+.rank-title p { margin: 4px 0; color: #f3ead7; }
+.rank-title .hint { color: #d6cbb8; }
 
-table.limites {
+table.thresholds {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.88rem;
   margin: 8px 0 24px;
 }
 
-table.limites th, table.limites td {
+table.thresholds th, table.thresholds td {
   border-bottom: 1px solid var(--rule);
   padding: 8px 6px;
   text-align: left;
 }
 
-table.limites td:nth-child(n+2) { font-family: "IBM Plex Mono", monospace; }
-table.limites tr.atual { background: #f8ebe3; font-weight: 600; }
+table.thresholds td:nth-child(n+2) { font-family: "IBM Plex Mono", monospace; }
+table.thresholds tr.current { background: #f8ebe3; font-weight: 600; }
 
 @media (max-width: 720px) {
   .sheet { margin: 0; padding: 28px 18px 48px; }
-  .grid, .totais { grid-template-columns: 1fr; }
+  .grid, .totals { grid-template-columns: 1fr; }
 }

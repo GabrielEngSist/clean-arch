@@ -1,0 +1,13 @@
+POST http://localhost:5230/api/calcular
+Content-Type: application/json
+
+{
+  "dataInicial": "2024-07-08",
+  "dataFinal": "2024-07-12",
+  "local": "São Paulo, SP, Brasil",
+  "horasDiarias": 8,
+  "diasDaSemana": "seg-sex",
+  "percentualProdutivo": 70,
+  "percentualAtividadePrincipal": 80,
+  "diasDeFeriasPorAno": 0
+}

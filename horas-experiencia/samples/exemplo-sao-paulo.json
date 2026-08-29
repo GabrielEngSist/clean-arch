@@ -1,0 +1,14 @@
+{
+  "dataInicial": "2020-01-15",
+  "dataFinal": "2024-12-31",
+  "local": "São Paulo, SP, Brasil",
+  "horasDiarias": 8,
+  "diasDaSemana": "seg, ter, qua, qui, sex",
+  "percentualProdutivo": 70,
+  "percentualAtividadePrincipal": 80,
+  "horasExtras": 2,
+  "periodicidadeHorasExtras": "semana",
+  "diasDeFeriasPorAno": 30,
+  "incluirPontosFacultativos": true,
+  "afastamentos": []
+}

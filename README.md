@@ -21,6 +21,10 @@ graph TD
 - Acoplamento Alto
 - Simples
 
+## Horas de experiência profissional (.NET 10)
+
+Novo projeto em [`horas-experiencia/`](horas-experiencia/README.md): calculadora de horas de experiência com calendário real (dias úteis, feriados nacionais/estaduais/municipais, férias e produtividade). Não usa médias anuais e não inventa variáveis omitidas.
+
 ## Clean Architechture
 
 ```mermaid

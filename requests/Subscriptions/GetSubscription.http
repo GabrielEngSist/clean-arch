@@ -1,5 +1,0 @@
-@host=http://localhost:8080/api/v1
-@subscriptionId=b2488dec-27a3-4547-a9df-2d61f18b6c1f
-
-GET {{host}}/subscriptions/{{subscriptionId}}
-Content-Type: application/json

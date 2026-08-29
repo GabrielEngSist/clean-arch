@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Dev.Time.Tracker.Api/Dev.Time.Tracker.Api.csproj" />
+    <Project Path="src/Dev.Time.Tracker.Application/Dev.Time.Tracker.Application.csproj" />
+    <Project Path="src/Dev.Time.Tracker.Cli/Dev.Time.Tracker.Cli.csproj" />
+    <Project Path="src/Dev.Time.Tracker.Contracts/Dev.Time.Tracker.Contracts.csproj" />
+    <Project Path="src/Dev.Time.Tracker.Domain/Dev.Time.Tracker.Domain.csproj" />
+    <Project Path="src/Dev.Time.Tracker.Infrastructure/Dev.Time.Tracker.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Dev.Time.Tracker.UnitTests/Dev.Time.Tracker.UnitTests.csproj" />
+  </Folder>
+</Solution>

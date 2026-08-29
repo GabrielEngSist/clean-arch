@@ -1,0 +1,16 @@
+{
+  "dotnet.defaultSolution": "Dev.Time.Tracker.slnx",
+  "csharp.debug.console": "integratedTerminal",
+  "csharp.debug.stopAtEntry": false,
+  "csharp.debug.justMyCode": true,
+  "csharp.debug.symbolOptions.searchMicrosoftSymbolServer": false,
+  "csharp.debug.logging.diagnosticsLog.debugEngineLogging": false,
+  "files.watcherExclude": {
+    "**/bin/**": true,
+    "**/obj/**": true
+  },
+  "search.exclude": {
+    "**/bin": true,
+    "**/obj": true
+  }
+}

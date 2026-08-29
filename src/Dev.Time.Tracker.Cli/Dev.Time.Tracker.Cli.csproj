@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Dev.Time.Tracker.Cli</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dev.Time.Tracker.Application\Dev.Time.Tracker.Application.csproj" />
+    <ProjectReference Include="..\Dev.Time.Tracker.Infrastructure\Dev.Time.Tracker.Infrastructure.csproj" />
+    <ProjectReference Include="..\Dev.Time.Tracker.Contracts\Dev.Time.Tracker.Contracts.csproj" />
+    <ProjectReference Include="..\Dev.Time.Tracker.Domain\Dev.Time.Tracker.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
+  </ItemGroup>
+
+</Project>

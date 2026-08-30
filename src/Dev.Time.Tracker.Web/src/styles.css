@@ -179,6 +179,39 @@ h2 {
   line-height: 1;
 }
 
+.mast-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.offline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--error-ink);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.offline-badge svg {
+  flex-shrink: 0;
+}
+
+.install-app {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ghost-border);
+  min-height: 40px;
+  padding: 8px 12px;
+  font-weight: 500;
+}
+
 .theme-toggle {
   display: flex;
   gap: 0;
@@ -462,6 +495,7 @@ button.ghost {
   input[type="date"] { min-width: 0; }
   .actions { flex-direction: column; }
   .actions button { width: 100%; }
+  .mast-actions { align-self: stretch; justify-content: space-between; flex-wrap: wrap; }
   .theme-toggle { align-self: stretch; }
   .theme-toggle button { flex: 1; }
 
@@ -560,7 +594,7 @@ button.ghost {
 .path-item {
   position: relative;
   display: grid;
-  grid-template-columns: var(--tip-col) 40px 1fr;
+  grid-template-columns: var(--tip-col) 40px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
   min-height: 56px;
@@ -625,8 +659,40 @@ button.ghost {
 }
 
 .path-item.is-locked strong,
-.path-item.is-locked > div span {
+.path-item.is-locked > div span,
+.path-item.is-locked .path-when {
   color: var(--locked);
+}
+
+.path-when {
+  min-width: 5.6rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.path-when strong {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.path-when span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+.path-item.is-current .path-when strong {
+  font-size: 0.9rem;
+}
+
+.path-item.is-current .path-when span {
+  color: var(--ink);
+  font-size: 0.82rem;
 }
 
 .path-tip-slot {

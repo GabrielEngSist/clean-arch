@@ -53,4 +53,5 @@ public sealed record CalculationResult
     public decimal MonthFraction { get; init; }
     public decimal WorkedWeekFraction { get; init; }
     public Ranking.RankingResult? Ranking { get; init; }
+    public IReadOnlyList<DateOnly> WorkedDates { get; init; } = [];
 }

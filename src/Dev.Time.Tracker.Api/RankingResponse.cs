@@ -30,7 +30,10 @@ public static class RankingResponse
             ranking = l.Title,
             index = l.Index,
             minimumHours = l.MinimumHours,
-            minimumXp = l.MinimumXp
+            minimumXp = l.MinimumXp,
+            achievedAt = l.AchievedAt is null
+                ? null
+                : l.AchievedAt.Value.ToString("yyyy-MM-dd'T'HH:mm:ss")
         }),
         report = r.Report
     };

@@ -81,6 +81,7 @@ export type RankingTableRow = {
   index: number;
   minimumHours: number;
   minimumXp: number;
+  achievedAt?: string | null;
 };
 
 export type RankingResult = {

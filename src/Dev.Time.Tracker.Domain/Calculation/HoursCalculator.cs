@@ -29,6 +29,7 @@ public static class HoursCalculator
         var explicitVacationDays = 0;
         var leaveDays = 0;
         var grossWorkedDays = 0;
+        var workedDates = new List<DateOnly>();
 
         var byYear = new Dictionary<int, YearAccumulator>();
 
@@ -107,6 +108,7 @@ public static class HoursCalculator
 
             grossWorkedDays++;
             year.WorkedDays++;
+            workedDates.Add(date);
         }
 
         foreach (var holiday in parameters.Holidays)
@@ -146,6 +148,10 @@ public static class HoursCalculator
             estimatedWorkdayVacationDays = decimal.Round(calendarVacationDays * weekFactor, 4, MidpointRounding.AwayFromZero);
             var deduction = Math.Min(grossWorkedDays, (int)decimal.Round(estimatedWorkdayVacationDays, 0, MidpointRounding.AwayFromZero));
             workedDays = grossWorkedDays - deduction;
+            if (deduction > 0)
+            {
+                workedDates.RemoveRange(workedDates.Count - deduction, deduction);
+            }
 
             warnings.Add(
                 "As férias foram descontadas de forma proporcional, porque não foram informadas as datas em que efetivamente ocorreram. " +
@@ -242,7 +248,8 @@ public static class HoursCalculator
             EstimatedWorkdayVacationDays = estimatedWorkdayVacationDays,
             VacationByEstimate = vacationByEstimate,
             MonthFraction = monthFraction,
-            WorkedWeekFraction = weekFraction
+            WorkedWeekFraction = weekFraction,
+            WorkedDates = workedDates
         };
 
         return result with { Report = GenerateReport(result) };

@@ -85,4 +85,30 @@ public class RankingTests
         Assert.True(p2 < p1);
         Assert.True(p1 < 10_000);
     }
+
+    [Fact]
+    public void Attaches_date_and_hour_when_each_ranking_is_reached()
+    {
+        var ranking = RankingCalculator.Calculate(5, 100, 0.013, 1, "teste");
+        var workedDates = new[]
+        {
+            new DateOnly(2024, 1, 2),
+            new DateOnly(2024, 1, 3),
+            new DateOnly(2024, 1, 4),
+            new DateOnly(2024, 1, 5),
+            new DateOnly(2024, 1, 8)
+        };
+
+        var stamped = RankingAchievement.AttachDates(
+            ranking,
+            workedDates,
+            dailyHours: 8,
+            startDate: new DateOnly(2024, 1, 1));
+
+        Assert.Equal(new DateTime(2024, 1, 1, 8, 0, 0), stamped.Table[0].AchievedAt);
+        Assert.Equal(new DateTime(2024, 1, 2, 16, 0, 0), stamped.Table[1].AchievedAt);
+        Assert.Equal(new DateTime(2024, 1, 8, 16, 0, 0), stamped.Table[5].AchievedAt);
+        Assert.Null(stamped.Table[6].AchievedAt);
+        Assert.Null(stamped.Table[13].AchievedAt);
+    }
 }

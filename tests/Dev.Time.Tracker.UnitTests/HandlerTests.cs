@@ -26,6 +26,9 @@ public class HandlerTests
         Assert.Null(result.Totals.TotalOvertimeHours);
         Assert.Null(result.Totals.TotalProductiveHours);
         Assert.True(result.Totals.TotalRegularHours > 0);
+        Assert.NotNull(result.Ranking);
+        Assert.Equal(new DateTime(2024, 1, 1, 8, 0, 0), result.Ranking!.Table[0].AchievedAt);
+        Assert.NotNull(result.Ranking.Table[result.Ranking.Index].AchievedAt);
     }
 
     [Fact]

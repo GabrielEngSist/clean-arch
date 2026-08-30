@@ -66,6 +66,30 @@ function rowTitle(row: RankingTableRow): string {
   return row.ranking || row.title || "";
 }
 
+function formatAchievedAt(value: string | null | undefined): { date: string; time: string } | null {
+  if (!value) {
+    return null;
+  }
+
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value);
+  if (match) {
+    return {
+      date: `${match[3]}/${match[2]}/${match[1]}`,
+      time: `${match[4]}:${match[5]}`
+    };
+  }
+
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+
+  return {
+    date: parsed.toLocaleDateString("pt-BR"),
+    time: parsed.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+  };
+}
+
 function RankTip({ lines }: { lines: string[] }) {
   return (
     <div className="path-tip" role="tooltip">
@@ -83,11 +107,11 @@ export function RankingPath({
   ranking: RankingResult;
   hoursPerDay?: number;
 }) {
-  const table = [...(ranking.table ?? [])].sort((a, b) => b.index - a.index);
-  const lockedCount = table.filter((row) => row.index > ranking.index).length;
+  const table: RankingTableRow[] = [...(ranking.table ?? [])].sort((left, right) => right.index - left.index);
+  const lockedCount = table.reduce((count, row) => (row.index > ranking.index ? count + 1 : count), 0);
   const lockedPct = table.length === 0 ? 0 : ((lockedCount + 0.5) / table.length) * 100;
-  const current = table.find((row) => row.index === ranking.index);
-  const currentXp = current?.minimumXp ?? ranking.currentRankingXp;
+  const currentRow = table.find((row) => row.index === ranking.index);
+  const currentXp = currentRow?.minimumXp ?? ranking.currentRankingXp;
   const playedHours = ranking.playedHours ?? ranking.hours ?? 0;
   const [openTip, setOpenTip] = useState<number | "now" | null>(null);
   const currentTip = [
@@ -130,6 +154,7 @@ export function RankingPath({
                 `${fmtNumber(row.minimumHours)} horas`,
                 formatDuration(row.minimumHours, hoursPerDay)
               ];
+          const achieved = formatAchievedAt(row.achievedAt);
 
           return (
             <li
@@ -150,6 +175,14 @@ export function RankingPath({
               <div>
                 <strong>{rowTitle(row)}</strong>
                 <span>{fmtXp(row.minimumXp)} XP</span>
+              </div>
+              <div className="path-when">
+                {achieved && (
+                  <>
+                    <strong>{achieved.date}</strong>
+                    <span>{achieved.time}</span>
+                  </>
+                )}
               </div>
             </li>
           );

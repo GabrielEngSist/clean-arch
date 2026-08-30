@@ -32,6 +32,9 @@ public class HoursCalculatorTests
         Assert.Equal(32m, result.Totals.TotalGrossHours);
         Assert.Equal(22.4m, result.Totals.TotalProductiveHours);
         Assert.Equal(17.92m, result.Totals.TotalPrimaryActivityHours);
+        Assert.Equal(
+            [new DateOnly(2024, 7, 8), new DateOnly(2024, 7, 10), new DateOnly(2024, 7, 11), new DateOnly(2024, 7, 12)],
+            result.WorkedDates);
         Assert.Contains(result.Holidays, f => f.Date == new DateOnly(2024, 7, 9) && f.FellOnWorkday);
     }
 

@@ -28,7 +28,8 @@ public sealed record RankingThreshold(
     int Index,
     string Title,
     double MinimumHours,
-    double MinimumXp);
+    double MinimumXp,
+    DateTime? AchievedAt = null);
 
 public sealed record RankingResult
 {

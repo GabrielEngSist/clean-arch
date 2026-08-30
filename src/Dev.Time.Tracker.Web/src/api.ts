@@ -1,5 +1,32 @@
 import type { CalculateHoursPayload, CalculationResult } from "./types";
 
+const CALC_CACHE_KEY = "dtt-calc-cache";
+
+function cacheKey(payload: CalculateHoursPayload): string {
+  return JSON.stringify(payload);
+}
+
+function rememberCalculation(payload: CalculateHoursPayload, result: CalculationResult): void {
+  try {
+    window.localStorage.setItem(CALC_CACHE_KEY, JSON.stringify({ key: cacheKey(payload), result }));
+  } catch {
+    // Ignore storage failures; the service worker may still have a cached response.
+  }
+}
+
+function recallCalculation(payload: CalculateHoursPayload): CalculationResult | null {
+  try {
+    const raw = window.localStorage.getItem(CALC_CACHE_KEY);
+    if (!raw) {
+      return null;
+    }
+    const parsed = JSON.parse(raw) as { key?: string; result?: CalculationResult };
+    return parsed.key === cacheKey(payload) ? parsed.result ?? null : null;
+  } catch {
+    return null;
+  }
+}
+
 async function readError(response: Response): Promise<string> {
   try {
     const body = await response.json() as { error?: string };
@@ -10,16 +37,26 @@ async function readError(response: Response): Promise<string> {
 }
 
 export async function calculateHours(payload: CalculateHoursPayload): Promise<CalculationResult> {
-  const response = await fetch("/api/calculate-hours", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
+  let response: Response;
+  try {
+    response = await fetch("/api/calculate-hours", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch (error) {
+    const cached = recallCalculation(payload);
+    if (cached) {
+      return cached;
+    }
+    throw error;
+  }
 
   const data = await response.json() as CalculationResult & { error?: string };
   if (!response.ok) {
     throw new Error(data.error || "Não foi possível calcular.");
   }
+  rememberCalculation(payload, data);
   return data;
 }
 

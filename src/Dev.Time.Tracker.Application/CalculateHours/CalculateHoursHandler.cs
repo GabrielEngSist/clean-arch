@@ -237,6 +237,12 @@ public sealed class CalculateHoursHandler
             return result;
         }
 
+        ranking = RankingAchievement.AttachDates(
+            ranking,
+            result.WorkedDates,
+            result.Parameters.DailyHours,
+            result.Parameters.StartDate);
+
         return result with
         {
             Ranking = ranking,

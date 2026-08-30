@@ -2,8 +2,11 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type Mou
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { calculateHours, createShare, getShare } from "../api";
 import { formatWeekdayTokens, formFromPayload, formFromSearch, formHasRequiredDates, parseWeekdayTokens, searchFromForm, toPayload, WEEKDAY_OPTIONS } from "../params";
+import { recallSession, rememberSession } from "../session";
 import { useTheme } from "../theme";
 import { defaultForm, exampleForm, type CalculationResult, type FormState } from "../types";
+import { InstallButton } from "./InstallButton";
+import { OfflineBadge } from "./OfflineBadge";
 import { ResultPanel } from "./ResultPanel";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -52,9 +55,17 @@ export function CalculatorPage() {
           const data = await calculateHours(toPayload(next));
           setResult(data);
           setShowForm(false);
+          rememberSession(next, data);
         }
       })
       .catch((ex: unknown) => {
+        const last = recallSession();
+        if (last) {
+          setForm(last.form);
+          setResult(last.result);
+          setShowForm(false);
+          return;
+        }
         setError(ex instanceof Error ? ex.message : "Não foi possível abrir o link.");
       })
       .finally(() => setBusy(false));
@@ -73,12 +84,37 @@ export function CalculatorPage() {
       .then((data) => {
         setResult(data);
         setShowForm(false);
+        rememberSession(form, data);
       })
       .catch((ex: unknown) => {
+        const last = recallSession();
+        if (last) {
+          setForm(last.form);
+          setResult(last.result);
+          setShowForm(false);
+          return;
+        }
         setError(ex instanceof Error ? ex.message : "Não foi possível calcular.");
       })
       .finally(() => setBusy(false));
     // Initial deep-link calculation only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (shareId || result || new URLSearchParams(location.search).size > 0) {
+      return;
+    }
+    if (navigator.onLine) {
+      return;
+    }
+    const last = recallSession();
+    if (last) {
+      setForm(last.form);
+      setResult(last.result);
+      setShowForm(false);
+    }
+    // Restore the last offline session once, on first paint.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -116,8 +152,10 @@ export function CalculatorPage() {
     setBusy(true);
     setError(null);
     try {
-      setResult(await calculateHours(toPayload(form)));
+      const data = await calculateHours(toPayload(form));
+      setResult(data);
       setShowForm(false);
+      rememberSession(form, data);
     } catch (ex) {
       setResult(null);
       setError(ex instanceof Error ? ex.message : "Não foi possível calcular.");
@@ -162,7 +200,11 @@ export function CalculatorPage() {
             </button>
           )}
         </div>
-        <ThemeToggle />
+        <div className="mast-actions">
+          <OfflineBadge />
+          <InstallButton />
+          <ThemeToggle />
+        </div>
       </header>
 
       {showForm && (

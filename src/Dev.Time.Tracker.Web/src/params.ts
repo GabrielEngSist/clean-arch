@@ -1,4 +1,67 @@
-import { emptyForm, type CalculateHoursPayload, type FormState, type HolidayInput, type PeriodInput, type ThemeName } from "./types";
+import { defaultForm, type CalculateHoursPayload, type FormState, type HolidayInput, type PeriodInput, type ThemeName } from "./types";
+
+export const WEEKDAY_OPTIONS = [
+  { token: "dom", label: "Dom" },
+  { token: "seg", label: "Seg" },
+  { token: "ter", label: "Ter" },
+  { token: "qua", label: "Qua" },
+  { token: "qui", label: "Qui" },
+  { token: "sex", label: "Sex" },
+  { token: "sab", label: "Sáb" }
+] as const;
+
+const WEEKDAY_ALIASES: Record<string, string> = {
+  dom: "dom", domingo: "dom", sunday: "dom", sun: "dom", "0": "dom",
+  seg: "seg", segunda: "seg", "segunda-feira": "seg", monday: "seg", mon: "seg", "1": "seg",
+  ter: "ter", terca: "ter", "terca-feira": "ter", tuesday: "ter", tue: "ter", "2": "ter",
+  qua: "qua", quarta: "qua", "quarta-feira": "qua", wednesday: "qua", wed: "qua", "3": "qua",
+  qui: "qui", quinta: "qui", "quinta-feira": "qui", thursday: "qui", thu: "qui", "4": "qui",
+  sex: "sex", sexta: "sex", "sexta-feira": "sex", friday: "sex", fri: "sex", "5": "sex",
+  sab: "sab", sabado: "sab", saturday: "sab", sat: "sab", "6": "sab"
+};
+
+const WEEKDAY_ORDER: string[] = WEEKDAY_OPTIONS.map((option) => option.token);
+
+export function parseWeekdayTokens(value: string): string[] {
+  const prepared = value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .trim();
+
+  if (!prepared || prepared === "uteis" || prepared === "dias uteis" || prepared === "weekdays") {
+    return ["seg", "ter", "qua", "qui", "sex"];
+  }
+
+  const selected = new Set<string>();
+  for (const part of prepared.split(/[,;/|\s]+/).filter(Boolean)) {
+    if (part.includes("-") && !part.startsWith("-")) {
+      const [from, to] = part.split("-");
+      const start = WEEKDAY_ALIASES[from];
+      const end = WEEKDAY_ALIASES[to];
+      if (start && end) {
+        const startIndex = WEEKDAY_ORDER.indexOf(start);
+        const endIndex = WEEKDAY_ORDER.indexOf(end);
+        for (let index = startIndex; index !== endIndex; index = (index + 1) % 7) {
+          selected.add(WEEKDAY_ORDER[index]);
+        }
+        selected.add(end);
+      }
+      continue;
+    }
+
+    const token = WEEKDAY_ALIASES[part];
+    if (token) {
+      selected.add(token);
+    }
+  }
+
+  return WEEKDAY_ORDER.filter((token) => selected.has(token));
+}
+
+export function formatWeekdayTokens(tokens: string[]): string {
+  return WEEKDAY_ORDER.filter((token) => tokens.includes(token)).join(", ");
+}
 
 const KEYS: (keyof FormState)[] = [
   "startDate",
@@ -89,34 +152,35 @@ export function toPayload(form: FormState): CalculateHoursPayload {
 }
 
 export function formFromPayload(payload: Partial<CalculateHoursPayload> | null | undefined): FormState {
+  const defaults = defaultForm();
   if (!payload) {
-    return { ...emptyForm };
+    return defaults;
   }
 
   return {
-    startDate: payload.startDate ?? "",
-    endDate: payload.endDate ?? "",
-    location: payload.location ?? "",
-    dailyHours: payload.dailyHours?.toString() ?? "",
-    weekdays: payload.weekdays ?? "",
+    startDate: payload.startDate ?? defaults.startDate,
+    endDate: payload.endDate ?? defaults.endDate,
+    location: payload.location ?? defaults.location,
+    dailyHours: payload.dailyHours?.toString() ?? defaults.dailyHours,
+    weekdays: payload.weekdays ?? defaults.weekdays,
     overtimeHours: payload.overtimeHours?.toString() ?? "",
     overtimePeriodicity: payload.overtimePeriodicity ?? "",
-    productivityPercent: payload.productivityPercent?.toString() ?? "",
-    primaryActivityPercent: payload.primaryActivityPercent?.toString() ?? "",
-    vacationDaysPerYear: payload.vacationDaysPerYear?.toString() ?? "",
+    productivityPercent: payload.productivityPercent?.toString() ?? defaults.productivityPercent,
+    primaryActivityPercent: payload.primaryActivityPercent?.toString() ?? defaults.primaryActivityPercent,
+    vacationDaysPerYear: payload.vacationDaysPerYear?.toString() ?? defaults.vacationDaysPerYear,
     includeOptionalHolidays: payload.includeOptionalHolidays ?? true,
     vacationPeriods: formatPeriods(payload.vacationPeriods),
     leavePeriods: formatPeriods(payload.leavePeriods),
     additionalHolidays: formatHolidays(payload.additionalHolidays),
-    rankingN: payload.rankingN?.toString() ?? "10",
-    rankingP: payload.rankingP?.toString() ?? "2",
-    xpPerHour: payload.xpPerHour?.toString() ?? "100"
+    rankingN: payload.rankingN?.toString() ?? defaults.rankingN,
+    rankingP: payload.rankingP?.toString() ?? defaults.rankingP,
+    xpPerHour: payload.xpPerHour?.toString() ?? defaults.xpPerHour
   };
 }
 
 export function formFromSearch(search: string): FormState {
   const params = new URLSearchParams(search);
-  const next = { ...emptyForm };
+  const next = defaultForm();
 
   for (const key of KEYS) {
     if (!params.has(key)) {

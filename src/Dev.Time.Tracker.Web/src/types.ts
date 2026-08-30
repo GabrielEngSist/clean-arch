@@ -121,42 +121,42 @@ export type CalculationResult = {
   report?: string;
 };
 
-export const emptyForm: FormState = {
-  startDate: "",
-  endDate: "",
-  location: "",
-  dailyHours: "",
-  weekdays: "",
-  overtimeHours: "",
-  overtimePeriodicity: "",
-  productivityPercent: "",
-  primaryActivityPercent: "",
-  vacationDaysPerYear: "",
-  includeOptionalHolidays: true,
-  vacationPeriods: "",
-  leavePeriods: "",
-  additionalHolidays: "",
-  rankingN: "10",
-  rankingP: "2",
-  xpPerHour: "100"
-};
+export function todayIso(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function defaultForm(): FormState {
+  const today = todayIso();
+  return {
+    startDate: today,
+    endDate: today,
+    location: "Belo Horizonte, MS, Brasil",
+    dailyHours: "8",
+    weekdays: "seg, ter, qua, qui, sex",
+    overtimeHours: "",
+    overtimePeriodicity: "",
+    productivityPercent: "70",
+    primaryActivityPercent: "80",
+    vacationDaysPerYear: "30",
+    includeOptionalHolidays: true,
+    vacationPeriods: "",
+    leavePeriods: "",
+    additionalHolidays: "",
+    rankingN: "10",
+    rankingP: "2",
+    xpPerHour: "100"
+  };
+}
 
 export const exampleForm: FormState = {
+  ...defaultForm(),
   startDate: "2020-01-15",
   endDate: "2024-12-31",
   location: "São Paulo, SP, Brasil",
-  dailyHours: "8",
-  weekdays: "seg, ter, qua, qui, sex",
   overtimeHours: "2",
-  overtimePeriodicity: "week",
-  productivityPercent: "70",
-  primaryActivityPercent: "80",
-  vacationDaysPerYear: "30",
-  includeOptionalHolidays: true,
-  vacationPeriods: "",
-  leavePeriods: "",
-  additionalHolidays: "",
-  rankingN: "10",
-  rankingP: "2",
-  xpPerHour: "100"
+  overtimePeriodicity: "week"
 };

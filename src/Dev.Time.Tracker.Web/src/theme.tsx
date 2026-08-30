@@ -33,6 +33,8 @@ export function ThemeProvider({
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     window.localStorage.setItem(STORAGE_KEY, theme);
+    const color = theme === "light" ? "#f4f2ec" : "#0f0f0f";
+    document.querySelector("meta[name='theme-color']")?.setAttribute("content", color);
   }, [theme]);
 
   const value = useMemo(() => ({

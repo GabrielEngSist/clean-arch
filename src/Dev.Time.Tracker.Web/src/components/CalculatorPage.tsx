@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { calculateHours, createShare, getShare } from "../api";
-import { formFromPayload, formFromSearch, formHasRequiredDates, searchFromForm, toPayload } from "../params";
+import { formatWeekdayTokens, formFromPayload, formFromSearch, formHasRequiredDates, parseWeekdayTokens, searchFromForm, toPayload, WEEKDAY_OPTIONS } from "../params";
 import { useTheme } from "../theme";
-import { emptyForm, exampleForm, type CalculationResult, type FormState } from "../types";
+import { defaultForm, exampleForm, type CalculationResult, type FormState } from "../types";
 import { ResultPanel } from "./ResultPanel";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -17,6 +17,7 @@ export function CalculatorPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(true);
   const skipUrlWrite = useRef(Boolean(shareId) || location.search.length > 0);
   const loadedShare = useRef<string | null>(null);
   const edited = useRef(false);
@@ -50,6 +51,7 @@ export function CalculatorPage() {
         if (formHasRequiredDates(next)) {
           const data = await calculateHours(toPayload(next));
           setResult(data);
+          setShowForm(false);
         }
       })
       .catch((ex: unknown) => {
@@ -68,7 +70,10 @@ export function CalculatorPage() {
 
     setBusy(true);
     void calculateHours(toPayload(form))
-      .then(setResult)
+      .then((data) => {
+        setResult(data);
+        setShowForm(false);
+      })
       .catch((ex: unknown) => {
         setError(ex instanceof Error ? ex.message : "Não foi possível calcular.");
       })
@@ -88,12 +93,31 @@ export function CalculatorPage() {
     update(name as keyof FormState, value);
   }
 
+  function toggleWeekday(token: string, checked: boolean) {
+    const selected = new Set(parseWeekdayTokens(form.weekdays));
+    if (checked) {
+      selected.add(token);
+    } else {
+      selected.delete(token);
+    }
+    update("weekdays", formatWeekdayTokens([...selected]));
+  }
+
+  function onDateClick(event: MouseEvent<HTMLInputElement>) {
+    try {
+      event.currentTarget.showPicker?.();
+    } catch {
+      // Browser may already have the picker open.
+    }
+  }
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError(null);
     try {
       setResult(await calculateHours(toPayload(form)));
+      setShowForm(false);
     } catch (ex) {
       setResult(null);
       setError(ex instanceof Error ? ex.message : "Não foi possível calcular.");
@@ -123,29 +147,37 @@ export function CalculatorPage() {
     <div className="app">
       <header className="masthead">
         <div>
-          <p className="kicker">Dev.Time.Tracker · .NET 10 · calendário real</p>
-          <h1>Dev.Time.Tracker</h1>
-          <p className="lede">
-            Calcula horas de experiência profissional dia a dia e devolve um título
-            de ranking a partir dessas horas. Variáveis omitidas não são inventadas.
-            Todos os parâmetros ficam na URL; o link curto recupera o mesmo formulário.
-          </p>
+          {showForm || !result ? (
+            <>
+              <p className="kicker">Calendário real</p>
+              <h1>Dev.Time.Tracker</h1>
+              <p className="lede">
+                Horas de experiência no calendário brasileiro e um título a partir delas.
+              </p>
+            </>
+          ) : shareId ? null : (
+            <button type="button" className="back" onClick={() => setShowForm(true)} aria-label="Voltar ao formulário">
+              <span aria-hidden>←</span>
+              Formulário
+            </button>
+          )}
         </div>
         <ThemeToggle />
       </header>
 
+      {showForm && (
       <form className="ledger" onSubmit={onSubmit}>
         <section>
           <h2>Período e local</h2>
           <div className="grid">
             <label>Data inicial
-              <input type="date" name="startDate" required value={form.startDate} onChange={onText} />
+              <input type="date" name="startDate" required value={form.startDate} onChange={onText} onClick={onDateClick} />
             </label>
             <label>Data final
-              <input type="date" name="endDate" required value={form.endDate} onChange={onText} />
+              <input type="date" name="endDate" required value={form.endDate} onChange={onText} onClick={onDateClick} />
             </label>
             <label className="wide">Local de trabalho
-              <input type="text" name="location" placeholder="São Paulo, SP, Brasil" required value={form.location} onChange={onText} />
+              <input type="text" name="location" placeholder="Belo Horizonte, MS, Brasil" value={form.location} onChange={onText} />
             </label>
           </div>
         </section>
@@ -156,9 +188,21 @@ export function CalculatorPage() {
             <label>Horas diárias
               <input type="number" name="dailyHours" min={0} max={24} step={0.25} placeholder="8" value={form.dailyHours} onChange={onText} />
             </label>
-            <label>Dias da semana
-              <input type="text" name="weekdays" placeholder="seg, ter, qua, qui, sex" value={form.weekdays} onChange={onText} />
-            </label>
+            <fieldset className="weekdays">
+              <legend>Dias da semana</legend>
+              <div className="weekday-list">
+                {WEEKDAY_OPTIONS.map((day) => (
+                  <label key={day.token} className="check weekday">
+                    <input
+                      type="checkbox"
+                      checked={parseWeekdayTokens(form.weekdays).includes(day.token)}
+                      onChange={(event) => toggleWeekday(day.token, event.target.checked)}
+                    />
+                    {day.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <label>Horas extras
               <input type="number" name="overtimeHours" min={0} step={0.25} placeholder="deixe vazio se não houver" value={form.overtimeHours} onChange={onText} />
             </label>
@@ -218,7 +262,7 @@ export function CalculatorPage() {
               <input type="number" name="rankingN" min={1} step={1} inputMode="numeric" value={form.rankingN} onChange={onText} />
             </label>
             <label>p (curvatura)
-              <input type="number" name="rankingP" min={1} step={1} inputMode="numeric" value={form.rankingP} onChange={onText} />
+              <input type="number" name="rankingP" min={0.01} step="any" inputMode="decimal" value={form.rankingP} onChange={onText} />
             </label>
             <label>XP por hora
               <input type="number" name="xpPerHour" min={1} step={1} inputMode="numeric" value={form.xpPerHour} onChange={onText} />
@@ -228,18 +272,19 @@ export function CalculatorPage() {
         </section>
 
         <div className="actions">
-          <button type="submit" disabled={busy}>Calcular com calendário real</button>
-          <button type="button" className="ghost" onClick={() => setForm(exampleForm)}>Preencher exemplo (São Paulo)</button>
-          <button type="button" className="ghost" onClick={() => { setForm(emptyForm); setResult(null); setShareUrl(null); }}>Limpar</button>
+          <button type="submit" disabled={busy}>Calcular</button>
+          <button type="button" className="ghost" onClick={() => setForm(exampleForm)}>Exemplo</button>
+          <button type="button" className="ghost" onClick={() => { setForm(defaultForm()); setResult(null); setShareUrl(null); setShowForm(true); }}>Limpar</button>
           <button type="button" className="ghost" onClick={() => void onShare()} disabled={busy}>Copiar link curto</button>
         </div>
       </form>
+      )}
 
-      {shareUrl && (
+      {showForm && shareUrl && (
         <p className="share-box hint">Link curto copiado: <a href={shareUrl}>{shareUrl}</a></p>
       )}
       {error && <div className="error">{error}</div>}
-      {result && <ResultPanel data={result} />}
+      {!showForm && result && <ResultPanel data={result} fromShare={Boolean(shareId)} />}
     </div>
   );
 }

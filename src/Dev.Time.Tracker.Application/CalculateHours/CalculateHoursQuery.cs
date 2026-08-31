@@ -1,4 +1,5 @@
 using Dev.Time.Tracker.Domain.Calculation;
+
 using MediatR;
 
 namespace Dev.Time.Tracker.Application.CalculateHours;

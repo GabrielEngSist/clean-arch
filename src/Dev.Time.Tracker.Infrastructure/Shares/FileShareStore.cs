@@ -1,7 +1,9 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text.Json;
+
 using Dev.Time.Tracker.Application.Common.Interfaces;
+
 using Microsoft.Extensions.Hosting;
 
 namespace Dev.Time.Tracker.Infrastructure.Shares;

@@ -1,4 +1,5 @@
 using Dev.Time.Tracker.Application.Ingestion;
+
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Dev.Time.Tracker.Application;

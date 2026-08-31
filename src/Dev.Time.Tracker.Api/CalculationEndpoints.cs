@@ -1,6 +1,7 @@
 using Dev.Time.Tracker.Application.CalculateHours;
 using Dev.Time.Tracker.Contracts;
 using Dev.Time.Tracker.Domain.Calculation;
+
 using MediatR;
 
 namespace Dev.Time.Tracker.Api;

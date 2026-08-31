@@ -1,6 +1,8 @@
 using System.Security.Claims;
+
 using Dev.Time.Tracker.Application.Rpg;
 using Dev.Time.Tracker.Infrastructure.Auth;
+
 using MediatR;
 
 namespace Dev.Time.Tracker.Api;

@@ -1,10 +1,13 @@
 ﻿using System.Text.Json;
+
 using Dev.Time.Tracker.Application;
 using Dev.Time.Tracker.Application.CalculateHours;
 using Dev.Time.Tracker.Contracts;
-using Dev.Time.Tracker.Infrastructure;
 using Dev.Time.Tracker.Domain.Ranking;
+using Dev.Time.Tracker.Infrastructure;
+
 using MediatR;
+
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -267,14 +270,14 @@ static CalculateHoursQuery Map(CalculateHoursRequest request) => new()
     LeavePeriods = request.LeavePeriods?
         .Select(p => new PeriodInput { Start = p.Start, End = p.End, Reason = p.Reason })
         .ToList(),
-        IncludeOptionalHolidays = request.IncludeOptionalHolidays,
-        AdditionalHolidays = request.AdditionalHolidays?
+    IncludeOptionalHolidays = request.IncludeOptionalHolidays,
+    AdditionalHolidays = request.AdditionalHolidays?
             .Select(f => new HolidayInput { Date = f.Date, Name = f.Name })
             .ToList(),
-        RankingN = request.RankingN,
-        RankingP = request.RankingP,
-        XpPerHour = request.XpPerHour
-    };
+    RankingN = request.RankingN,
+    RankingP = request.RankingP,
+    XpPerHour = request.XpPerHour
+};
 
 static void PrintHelp()
 {

@@ -1,6 +1,7 @@
 using Dev.Time.Tracker.Application.Common;
 using Dev.Time.Tracker.Application.Integrations;
 using Dev.Time.Tracker.Infrastructure.Auth;
+
 using MediatR;
 
 namespace Dev.Time.Tracker.Api;

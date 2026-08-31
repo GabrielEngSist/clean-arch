@@ -8,4 +8,3 @@ public sealed class RankingRequest
     public double? P { get; set; }
     public string? HoursSource { get; set; }
 }
-

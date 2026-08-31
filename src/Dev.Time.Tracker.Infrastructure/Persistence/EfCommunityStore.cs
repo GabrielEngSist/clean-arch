@@ -1,5 +1,6 @@
 using Dev.Time.Tracker.Application.Common.Interfaces;
 using Dev.Time.Tracker.Domain.Community;
+
 using Microsoft.EntityFrameworkCore;
 
 namespace Dev.Time.Tracker.Infrastructure.Persistence;

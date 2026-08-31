@@ -4,6 +4,7 @@ using Dev.Time.Tracker.Infrastructure.Auth;
 using Dev.Time.Tracker.Infrastructure.Holidays;
 using Dev.Time.Tracker.Infrastructure.Persistence;
 using Dev.Time.Tracker.Infrastructure.Shares;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

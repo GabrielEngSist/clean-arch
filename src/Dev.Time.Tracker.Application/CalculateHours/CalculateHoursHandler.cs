@@ -1,9 +1,10 @@
 using Dev.Time.Tracker.Application.Common.Interfaces;
 using Dev.Time.Tracker.Domain.Calculation;
 using Dev.Time.Tracker.Domain.Calendar;
-using Dev.Time.Tracker.Domain.WorkSchedule;
 using Dev.Time.Tracker.Domain.Location;
 using Dev.Time.Tracker.Domain.Ranking;
+using Dev.Time.Tracker.Domain.WorkSchedule;
+
 using MediatR;
 
 namespace Dev.Time.Tracker.Application.CalculateHours;

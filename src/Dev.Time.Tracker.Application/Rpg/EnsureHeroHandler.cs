@@ -1,6 +1,7 @@
 using Dev.Time.Tracker.Application.Common.Interfaces;
 using Dev.Time.Tracker.Domain.Catalog;
 using Dev.Time.Tracker.Domain.Heroes;
+
 using MediatR;
 
 namespace Dev.Time.Tracker.Application.Rpg;

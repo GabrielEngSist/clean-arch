@@ -2,6 +2,7 @@ using Dev.Time.Tracker.Application.Common;
 using Dev.Time.Tracker.Application.Common.Interfaces;
 using Dev.Time.Tracker.Domain.Community;
 using Dev.Time.Tracker.Domain.Experience;
+
 using MediatR;
 
 namespace Dev.Time.Tracker.Application.Community;
@@ -273,8 +274,7 @@ public sealed class SettleGatheringHandler : IRequestHandler<SettleGatheringComm
             return gathering;
         }
 
-        var type = await _community.GetGatheringTypeAsync(gathering.TypeId, cancellationToken)
-                     ?? throw new InvalidOperationException("Tipo de evento ausente.");
+        var type = await _community.GetGatheringTypeAsync(gathering.TypeId, cancellationToken) ?? throw new InvalidOperationException("Tipo de evento ausente.");
         var enrollments = await _community.ListEnrollmentsAsync(gathering.Id, cancellationToken);
         var ratings = enrollments.Where(x => x.Rating is >= 1 and <= 5).Select(x => x.Rating!.Value).ToList();
         var average = ratings.Count == 0 ? 3d : ratings.Average();

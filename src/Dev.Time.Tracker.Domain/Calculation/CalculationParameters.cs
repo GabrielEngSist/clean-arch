@@ -1,6 +1,6 @@
 using Dev.Time.Tracker.Domain.Calendar;
-using Dev.Time.Tracker.Domain.WorkSchedule;
 using Dev.Time.Tracker.Domain.Location;
+using Dev.Time.Tracker.Domain.WorkSchedule;
 
 namespace Dev.Time.Tracker.Domain.Calculation;
 

@@ -4,6 +4,7 @@ using Dev.Time.Tracker.Domain.Community;
 using Dev.Time.Tracker.Domain.Experience;
 using Dev.Time.Tracker.Domain.Progression;
 using Dev.Time.Tracker.Domain.Quests;
+
 using MediatR;
 
 namespace Dev.Time.Tracker.Application.Community;
@@ -60,30 +61,20 @@ public sealed record DashboardSnapshot(
 
 public sealed record GetDashboardQuery(Guid HeroId) : IRequest<DashboardSnapshot>;
 
-public sealed class GetDashboardHandler : IRequestHandler<GetDashboardQuery, DashboardSnapshot>
+public sealed class GetDashboardHandler(
+    IHeroStore heroes,
+    IWorldStore world,
+    IQuestStore quests,
+    ICommunityStore community,
+    IInventoryStore inventory,
+    IProgressionCatalog catalog) : IRequestHandler<GetDashboardQuery, DashboardSnapshot>
 {
-    private readonly IHeroStore _heroes;
-    private readonly IWorldStore _world;
-    private readonly IQuestStore _quests;
-    private readonly ICommunityStore _community;
-    private readonly IInventoryStore _inventory;
-    private readonly IProgressionCatalog _catalog;
-
-    public GetDashboardHandler(
-        IHeroStore heroes,
-        IWorldStore world,
-        IQuestStore quests,
-        ICommunityStore community,
-        IInventoryStore inventory,
-        IProgressionCatalog catalog)
-    {
-        _heroes = heroes;
-        _world = world;
-        _quests = quests;
-        _community = community;
-        _inventory = inventory;
-        _catalog = catalog;
-    }
+    private readonly IHeroStore _heroes = heroes;
+    private readonly IWorldStore _world = world;
+    private readonly IQuestStore _quests = quests;
+    private readonly ICommunityStore _community = community;
+    private readonly IInventoryStore _inventory = inventory;
+    private readonly IProgressionCatalog _catalog = catalog;
 
     public async Task<DashboardSnapshot> Handle(GetDashboardQuery request, CancellationToken cancellationToken)
     {

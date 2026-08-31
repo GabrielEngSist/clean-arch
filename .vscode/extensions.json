@@ -1,6 +1,6 @@
 {
   "recommendations": [
-    "ms-dotnettools.csharp",
-    "ms-dotnettools.csdevkit"
+    "anysphere.csharp",
+    "editorconfig.editorconfig"
   ]
 }

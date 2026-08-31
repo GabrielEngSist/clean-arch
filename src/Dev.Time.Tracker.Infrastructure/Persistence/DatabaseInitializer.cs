@@ -1,4 +1,5 @@
 using Dev.Time.Tracker.Domain.Catalog;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;

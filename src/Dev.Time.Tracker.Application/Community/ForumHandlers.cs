@@ -2,6 +2,7 @@ using Dev.Time.Tracker.Application.Common;
 using Dev.Time.Tracker.Application.Common.Interfaces;
 using Dev.Time.Tracker.Domain.Community;
 using Dev.Time.Tracker.Domain.Experience;
+
 using MediatR;
 
 namespace Dev.Time.Tracker.Application.Community;
@@ -45,18 +46,11 @@ public sealed class CreateForumThreadHandler : IRequestHandler<CreateForumThread
 
 public sealed record ReplyForumCommand(Guid ActorHeroId, Guid ThreadId, string Body) : IRequest<ForumPost>;
 
-public sealed class ReplyForumHandler : IRequestHandler<ReplyForumCommand, ForumPost>
+public sealed class ReplyForumHandler(IWorldStore world, ICommunityStore community, IXpLedger ledger) : IRequestHandler<ReplyForumCommand, ForumPost>
 {
-    private readonly IWorldStore _world;
-    private readonly ICommunityStore _community;
-    private readonly IXpLedger _ledger;
-
-    public ReplyForumHandler(IWorldStore world, ICommunityStore community, IXpLedger ledger)
-    {
-        _world = world;
-        _community = community;
-        _ledger = ledger;
-    }
+    private readonly IWorldStore _world = world;
+    private readonly ICommunityStore _community = community;
+    private readonly IXpLedger _ledger = ledger;
 
     public async Task<ForumPost> Handle(ReplyForumCommand request, CancellationToken cancellationToken)
     {

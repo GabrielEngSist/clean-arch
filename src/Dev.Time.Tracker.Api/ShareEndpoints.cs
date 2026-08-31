@@ -1,4 +1,5 @@
 using System.Text.Json;
+
 using Dev.Time.Tracker.Application.Common.Interfaces;
 
 namespace Dev.Time.Tracker.Api;

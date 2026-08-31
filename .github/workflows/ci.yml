@@ -12,4 +12,4 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
-      - run: dotnet test Dev.Time.Tracker.slnx --configuration Release
+      - run: dotnet test tests/Dev.Time.Tracker.UnitTests/Dev.Time.Tracker.UnitTests.csproj --configuration Release

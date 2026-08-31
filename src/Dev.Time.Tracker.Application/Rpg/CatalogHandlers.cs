@@ -15,16 +15,10 @@ public sealed record RpgCatalog(
     IReadOnlyList<Archetype> Archetypes,
     IReadOnlyList<QuestType> QuestTypes);
 
-public sealed class GetCatalogHandler : IRequestHandler<GetCatalogQuery, RpgCatalog>
+public sealed class GetCatalogHandler(IProgressionCatalog catalog, IQuestStore quests) : IRequestHandler<GetCatalogQuery, RpgCatalog>
 {
-    private readonly IProgressionCatalog _catalog;
-    private readonly IQuestStore _quests;
-
-    public GetCatalogHandler(IProgressionCatalog catalog, IQuestStore quests)
-    {
-        _catalog = catalog;
-        _quests = quests;
-    }
+    private readonly IProgressionCatalog _catalog = catalog;
+    private readonly IQuestStore _quests = quests;
 
     public async Task<RpgCatalog> Handle(GetCatalogQuery request, CancellationToken cancellationToken) =>
         new(
@@ -40,11 +34,9 @@ public sealed record CreateQuestTypeCommand(
     double BaseXp,
     HeroAttributes AttributeHint) : IRequest<QuestType>;
 
-public sealed class CreateQuestTypeHandler : IRequestHandler<CreateQuestTypeCommand, QuestType>
+public sealed class CreateQuestTypeHandler(IQuestStore quests) : IRequestHandler<CreateQuestTypeCommand, QuestType>
 {
-    private readonly IQuestStore _quests;
-
-    public CreateQuestTypeHandler(IQuestStore quests) => _quests = quests;
+    private readonly IQuestStore _quests = quests;
 
     public async Task<QuestType> Handle(CreateQuestTypeCommand request, CancellationToken cancellationToken)
     {
@@ -81,16 +73,10 @@ public sealed record AddInventoryItemCommand(
     DateOnly? EarnedOn,
     string? Issuer) : IRequest<InventoryItem>;
 
-public sealed class AddInventoryItemHandler : IRequestHandler<AddInventoryItemCommand, InventoryItem>
+public sealed class AddInventoryItemHandler(IHeroStore heroes, IInventoryStore inventory) : IRequestHandler<AddInventoryItemCommand, InventoryItem>
 {
-    private readonly IHeroStore _heroes;
-    private readonly IInventoryStore _inventory;
-
-    public AddInventoryItemHandler(IHeroStore heroes, IInventoryStore inventory)
-    {
-        _heroes = heroes;
-        _inventory = inventory;
-    }
+    private readonly IHeroStore _heroes = heroes;
+    private readonly IInventoryStore _inventory = inventory;
 
     public async Task<InventoryItem> Handle(AddInventoryItemCommand request, CancellationToken cancellationToken)
     {
@@ -120,27 +106,18 @@ public sealed class AddInventoryItemHandler : IRequestHandler<AddInventoryItemCo
 
 public sealed record ChangeJobClassCommand(Guid HeroId, string JobSlug) : IRequest<JobClass>;
 
-public sealed class ChangeJobClassHandler : IRequestHandler<ChangeJobClassCommand, JobClass>
+public sealed class ChangeJobClassHandler(
+    IHeroStore heroes,
+    IProgressionCatalog catalog,
+    IXpLedger ledger,
+    IWorldStore world,
+    IMentorshipXpPolicy mentorship) : IRequestHandler<ChangeJobClassCommand, JobClass>
 {
-    private readonly IHeroStore _heroes;
-    private readonly IProgressionCatalog _catalog;
-    private readonly IXpLedger _ledger;
-    private readonly IWorldStore _world;
-    private readonly IMentorshipXpPolicy _mentorship;
-
-    public ChangeJobClassHandler(
-        IHeroStore heroes,
-        IProgressionCatalog catalog,
-        IXpLedger ledger,
-        IWorldStore world,
-        IMentorshipXpPolicy mentorship)
-    {
-        _heroes = heroes;
-        _catalog = catalog;
-        _ledger = ledger;
-        _world = world;
-        _mentorship = mentorship;
-    }
+    private readonly IHeroStore _heroes = heroes;
+    private readonly IProgressionCatalog _catalog = catalog;
+    private readonly IXpLedger _ledger = ledger;
+    private readonly IWorldStore _world = world;
+    private readonly IMentorshipXpPolicy _mentorship = mentorship;
 
     public async Task<JobClass> Handle(ChangeJobClassCommand request, CancellationToken cancellationToken)
     {

@@ -8,11 +8,9 @@ using Dev.Time.Tracker.Domain.World;
 
 namespace Dev.Time.Tracker.Infrastructure.Auth;
 
-public sealed class HmacWebhookAuthenticator : IWebhookAuthenticator
+public sealed class HmacWebhookAuthenticator(IIntegrationStore integrations) : IWebhookAuthenticator
 {
-    private readonly IIntegrationStore _integrations;
-
-    public HmacWebhookAuthenticator(IIntegrationStore integrations) => _integrations = integrations;
+    private readonly IIntegrationStore _integrations = integrations;
 
     public async Task<Integration?> AuthenticateAsync(
         Guid integrationId,

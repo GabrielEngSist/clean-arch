@@ -27,27 +27,18 @@ public sealed record HeroSheet(
     bool IsServerOwner,
     bool IsModerator);
 
-public sealed class GetHeroSheetHandler : IRequestHandler<GetHeroSheetQuery, HeroSheet?>
+public sealed class GetHeroSheetHandler(
+    IHeroStore heroes,
+    IProgressionCatalog catalog,
+    IXpLedger ledger,
+    IInventoryStore inventory,
+    IWorldStore world) : IRequestHandler<GetHeroSheetQuery, HeroSheet?>
 {
-    private readonly IHeroStore _heroes;
-    private readonly IProgressionCatalog _catalog;
-    private readonly IXpLedger _ledger;
-    private readonly IInventoryStore _inventory;
-    private readonly IWorldStore _world;
-
-    public GetHeroSheetHandler(
-        IHeroStore heroes,
-        IProgressionCatalog catalog,
-        IXpLedger ledger,
-        IInventoryStore inventory,
-        IWorldStore world)
-    {
-        _heroes = heroes;
-        _catalog = catalog;
-        _ledger = ledger;
-        _inventory = inventory;
-        _world = world;
-    }
+    private readonly IHeroStore _heroes = heroes;
+    private readonly IProgressionCatalog _catalog = catalog;
+    private readonly IXpLedger _ledger = ledger;
+    private readonly IInventoryStore _inventory = inventory;
+    private readonly IWorldStore _world = world;
 
     public async Task<HeroSheet?> Handle(GetHeroSheetQuery request, CancellationToken cancellationToken)
     {

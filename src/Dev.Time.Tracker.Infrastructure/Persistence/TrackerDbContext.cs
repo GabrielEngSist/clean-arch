@@ -9,13 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Dev.Time.Tracker.Infrastructure.Persistence;
 
-public sealed class TrackerDbContext : DbContext
+public sealed class TrackerDbContext(DbContextOptions<TrackerDbContext> options) : DbContext(options)
 {
-    public TrackerDbContext(DbContextOptions<TrackerDbContext> options)
-        : base(options)
-    {
-    }
-
     public DbSet<Hero> Heroes => Set<Hero>();
     public DbSet<JobClass> JobClasses => Set<JobClass>();
     public DbSet<Archetype> Archetypes => Set<Archetype>();

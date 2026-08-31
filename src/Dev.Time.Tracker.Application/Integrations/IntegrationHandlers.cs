@@ -16,16 +16,10 @@ public sealed record CreateIntegrationCommand(
 
 public sealed record CreatedIntegration(Integration Integration, string ApiKey);
 
-public sealed class CreateIntegrationHandler : IRequestHandler<CreateIntegrationCommand, CreatedIntegration>
+public sealed class CreateIntegrationHandler(IIntegrationStore integrations, IWorldStore world) : IRequestHandler<CreateIntegrationCommand, CreatedIntegration>
 {
-    private readonly IIntegrationStore _integrations;
-    private readonly IWorldStore _world;
-
-    public CreateIntegrationHandler(IIntegrationStore integrations, IWorldStore world)
-    {
-        _integrations = integrations;
-        _world = world;
-    }
+    private readonly IIntegrationStore _integrations = integrations;
+    private readonly IWorldStore _world = world;
 
     public async Task<CreatedIntegration> Handle(CreateIntegrationCommand request, CancellationToken cancellationToken)
     {
@@ -84,16 +78,10 @@ public sealed class CreateIntegrationHandler : IRequestHandler<CreateIntegration
 
 public sealed record ListIntegrationsQuery(Guid ActorHeroId, Guid ServerId) : IRequest<IReadOnlyList<Integration>>;
 
-public sealed class ListIntegrationsHandler : IRequestHandler<ListIntegrationsQuery, IReadOnlyList<Integration>>
+public sealed class ListIntegrationsHandler(IIntegrationStore integrations, IWorldStore world) : IRequestHandler<ListIntegrationsQuery, IReadOnlyList<Integration>>
 {
-    private readonly IIntegrationStore _integrations;
-    private readonly IWorldStore _world;
-
-    public ListIntegrationsHandler(IIntegrationStore integrations, IWorldStore world)
-    {
-        _integrations = integrations;
-        _world = world;
-    }
+    private readonly IIntegrationStore _integrations = integrations;
+    private readonly IWorldStore _world = world;
 
     public async Task<IReadOnlyList<Integration>> Handle(ListIntegrationsQuery request, CancellationToken cancellationToken)
     {
@@ -105,16 +93,10 @@ public sealed class ListIntegrationsHandler : IRequestHandler<ListIntegrationsQu
 
 public sealed record RevokeIntegrationCommand(Guid ActorHeroId, Guid IntegrationId) : IRequest<Unit>;
 
-public sealed class RevokeIntegrationHandler : IRequestHandler<RevokeIntegrationCommand, Unit>
+public sealed class RevokeIntegrationHandler(IIntegrationStore integrations, IWorldStore world) : IRequestHandler<RevokeIntegrationCommand, Unit>
 {
-    private readonly IIntegrationStore _integrations;
-    private readonly IWorldStore _world;
-
-    public RevokeIntegrationHandler(IIntegrationStore integrations, IWorldStore world)
-    {
-        _integrations = integrations;
-        _world = world;
-    }
+    private readonly IIntegrationStore _integrations = integrations;
+    private readonly IWorldStore _world = world;
 
     public async Task<Unit> Handle(RevokeIntegrationCommand request, CancellationToken cancellationToken)
     {

@@ -1,8 +1,5 @@
 namespace Dev.Time.Tracker.Application.Common;
 
-public sealed class ForbiddenException : Exception
+public sealed class ForbiddenException(string message) : Exception(message)
 {
-    public ForbiddenException(string message) : base(message)
-    {
-    }
 }

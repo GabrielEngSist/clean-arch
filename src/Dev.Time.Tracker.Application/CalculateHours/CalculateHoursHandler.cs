@@ -9,15 +9,10 @@ using MediatR;
 
 namespace Dev.Time.Tracker.Application.CalculateHours;
 
-public sealed class CalculateHoursHandler
-    : IRequestHandler<CalculateHoursQuery, CalculationResult>
+public sealed class CalculateHoursHandler(IHolidayCatalog holidayCatalog)
+        : IRequestHandler<CalculateHoursQuery, CalculationResult>
 {
-    private readonly IHolidayCatalog _holidayCatalog;
-
-    public CalculateHoursHandler(IHolidayCatalog holidayCatalog)
-    {
-        _holidayCatalog = holidayCatalog;
-    }
+    private readonly IHolidayCatalog _holidayCatalog = holidayCatalog;
 
     public async Task<CalculationResult> Handle(
         CalculateHoursQuery request,

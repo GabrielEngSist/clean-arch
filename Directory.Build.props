@@ -3,5 +3,10 @@
     <!-- This repo has no MAUI/Android/iOS workloads; skip the broken resolver on this SDK. -->
     <MSBuildEnableWorkloadResolver>false</MSBuildEnableWorkloadResolver>
     <RestoreUseStaticGraphEvaluation>true</RestoreUseStaticGraphEvaluation>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
+    <RunAnalyzersDuringLiveAnalysis>true</RunAnalyzersDuringLiveAnalysis>
   </PropertyGroup>
 </Project>

@@ -1,0 +1,9 @@
+<Project>
+  <ItemGroup
+    Condition="'$(MSBuildProjectName)' != 'Dev.Time.Tracker.CodeFixes' AND '$(MSBuildProjectExtension)' == '.csproj'">
+    <ProjectReference
+      Include="$(MSBuildThisFileDirectory)src/Dev.Time.Tracker.CodeFixes/Dev.Time.Tracker.CodeFixes.csproj"
+      ReferenceOutputAssembly="false"
+      OutputItemType="Analyzer" />
+  </ItemGroup>
+</Project>

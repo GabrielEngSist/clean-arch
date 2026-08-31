@@ -12,7 +12,7 @@ public static class CommunityAccess
         CancellationToken cancellationToken)
     {
         var memberships = await world.ListMembershipsByHeroAsync(heroId, cancellationToken);
-        var membership = memberships.FirstOrDefault()
+        var membership = (memberships is [var firstItem, ..] ? firstItem : default)
                           ?? throw new ForbiddenException("Entre em um servidor (empresa) para usar o dashboard.");
         var server = await world.GetServerAsync(membership.ServerId, cancellationToken)
                      ?? throw new ArgumentException("Servidor não encontrado.");

@@ -14,16 +14,10 @@ public sealed record CreateForumThreadCommand(
     string Body,
     Guid? RelatedQuestId) : IRequest<ForumThread>;
 
-public sealed class CreateForumThreadHandler : IRequestHandler<CreateForumThreadCommand, ForumThread>
+public sealed class CreateForumThreadHandler(IWorldStore world, ICommunityStore community) : IRequestHandler<CreateForumThreadCommand, ForumThread>
 {
-    private readonly IWorldStore _world;
-    private readonly ICommunityStore _community;
-
-    public CreateForumThreadHandler(IWorldStore world, ICommunityStore community)
-    {
-        _world = world;
-        _community = community;
-    }
+    private readonly IWorldStore _world = world;
+    private readonly ICommunityStore _community = community;
 
     public async Task<ForumThread> Handle(CreateForumThreadCommand request, CancellationToken cancellationToken)
     {
@@ -87,18 +81,11 @@ public sealed class ReplyForumHandler(IWorldStore world, ICommunityStore communi
 
 public sealed record SolveForumCommand(Guid ActorHeroId, Guid ThreadId) : IRequest<ForumThread>;
 
-public sealed class SolveForumHandler : IRequestHandler<SolveForumCommand, ForumThread>
+public sealed class SolveForumHandler(IWorldStore world, ICommunityStore community, IXpLedger ledger) : IRequestHandler<SolveForumCommand, ForumThread>
 {
-    private readonly IWorldStore _world;
-    private readonly ICommunityStore _community;
-    private readonly IXpLedger _ledger;
-
-    public SolveForumHandler(IWorldStore world, ICommunityStore community, IXpLedger ledger)
-    {
-        _world = world;
-        _community = community;
-        _ledger = ledger;
-    }
+    private readonly IWorldStore _world = world;
+    private readonly ICommunityStore _community = community;
+    private readonly IXpLedger _ledger = ledger;
 
     public async Task<ForumThread> Handle(SolveForumCommand request, CancellationToken cancellationToken)
     {
@@ -116,7 +103,7 @@ public sealed class SolveForumHandler : IRequestHandler<SolveForumCommand, Forum
         }
 
         var posts = await _community.ListPostsAsync(thread.Id, cancellationToken);
-        var solverId = posts.LastOrDefault()?.HeroId ?? request.ActorHeroId;
+        var solverId = (posts is [.., var lastItem] ? lastItem : default)?.HeroId ?? request.ActorHeroId;
         if (thread.CreatedByHeroId != request.ActorHeroId &&
             solverId != request.ActorHeroId &&
             !CommunityAccess.CanModerate(server, membership, request.ActorHeroId))
@@ -145,16 +132,10 @@ public sealed record GetForumThreadQuery(Guid HeroId, Guid ThreadId) : IRequest<
 
 public sealed record ForumThreadDetail(ForumThread Thread, IReadOnlyList<ForumPost> Posts);
 
-public sealed class GetForumThreadHandler : IRequestHandler<GetForumThreadQuery, ForumThreadDetail?>
+public sealed class GetForumThreadHandler(IWorldStore world, ICommunityStore community) : IRequestHandler<GetForumThreadQuery, ForumThreadDetail?>
 {
-    private readonly IWorldStore _world;
-    private readonly ICommunityStore _community;
-
-    public GetForumThreadHandler(IWorldStore world, ICommunityStore community)
-    {
-        _world = world;
-        _community = community;
-    }
+    private readonly IWorldStore _world = world;
+    private readonly ICommunityStore _community = community;
 
     public async Task<ForumThreadDetail?> Handle(GetForumThreadQuery request, CancellationToken cancellationToken)
     {

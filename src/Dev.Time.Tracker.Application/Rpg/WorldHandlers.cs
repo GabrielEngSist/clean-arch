@@ -7,16 +7,10 @@ namespace Dev.Time.Tracker.Application.Rpg;
 
 public sealed record CreateServerCommand(Guid OwnerHeroId, string Name) : IRequest<GameServer>;
 
-public sealed class CreateServerHandler : IRequestHandler<CreateServerCommand, GameServer>
+public sealed class CreateServerHandler(IHeroStore heroes, IWorldStore world) : IRequestHandler<CreateServerCommand, GameServer>
 {
-    private readonly IHeroStore _heroes;
-    private readonly IWorldStore _world;
-
-    public CreateServerHandler(IHeroStore heroes, IWorldStore world)
-    {
-        _heroes = heroes;
-        _world = world;
-    }
+    private readonly IHeroStore _heroes = heroes;
+    private readonly IWorldStore _world = world;
 
     public async Task<GameServer> Handle(CreateServerCommand request, CancellationToken cancellationToken)
     {
@@ -56,16 +50,10 @@ public sealed class CreateServerHandler : IRequestHandler<CreateServerCommand, G
 
 public sealed record JoinServerCommand(Guid HeroId, string InviteCode, Guid? GuildId, Guid? PartyId) : IRequest<Membership>;
 
-public sealed class JoinServerHandler : IRequestHandler<JoinServerCommand, Membership>
+public sealed class JoinServerHandler(IHeroStore heroes, IWorldStore world) : IRequestHandler<JoinServerCommand, Membership>
 {
-    private readonly IHeroStore _heroes;
-    private readonly IWorldStore _world;
-
-    public JoinServerHandler(IHeroStore heroes, IWorldStore world)
-    {
-        _heroes = heroes;
-        _world = world;
-    }
+    private readonly IHeroStore _heroes = heroes;
+    private readonly IWorldStore _world = world;
 
     public async Task<Membership> Handle(JoinServerCommand request, CancellationToken cancellationToken)
     {
@@ -96,11 +84,9 @@ public sealed class JoinServerHandler : IRequestHandler<JoinServerCommand, Membe
 
 public sealed record CreateGuildCommand(Guid HeroId, Guid ServerId, string Name, Guid? ParentGuildId) : IRequest<Guild>;
 
-public sealed class CreateGuildHandler : IRequestHandler<CreateGuildCommand, Guild>
+public sealed class CreateGuildHandler(IWorldStore world) : IRequestHandler<CreateGuildCommand, Guild>
 {
-    private readonly IWorldStore _world;
-
-    public CreateGuildHandler(IWorldStore world) => _world = world;
+    private readonly IWorldStore _world = world;
 
     public async Task<Guild> Handle(CreateGuildCommand request, CancellationToken cancellationToken)
     {
@@ -127,11 +113,9 @@ public sealed class CreateGuildHandler : IRequestHandler<CreateGuildCommand, Gui
 
 public sealed record CreatePartyCommand(Guid HeroId, Guid GuildId, string Name) : IRequest<Party>;
 
-public sealed class CreatePartyHandler : IRequestHandler<CreatePartyCommand, Party>
+public sealed class CreatePartyHandler(IWorldStore world) : IRequestHandler<CreatePartyCommand, Party>
 {
-    private readonly IWorldStore _world;
-
-    public CreatePartyHandler(IWorldStore world) => _world = world;
+    private readonly IWorldStore _world = world;
 
     public async Task<Party> Handle(CreatePartyCommand request, CancellationToken cancellationToken)
     {
@@ -169,11 +153,9 @@ public sealed record AssignMembershipCommand(
     bool IsGuildLeader,
     bool IsModerator = false) : IRequest<Membership>;
 
-public sealed class AssignMembershipHandler : IRequestHandler<AssignMembershipCommand, Membership>
+public sealed class AssignMembershipHandler(IWorldStore world) : IRequestHandler<AssignMembershipCommand, Membership>
 {
-    private readonly IWorldStore _world;
-
-    public AssignMembershipHandler(IWorldStore world) => _world = world;
+    private readonly IWorldStore _world = world;
 
     public async Task<Membership> Handle(AssignMembershipCommand request, CancellationToken cancellationToken)
     {
@@ -213,20 +195,12 @@ public sealed record PartySheet(
     IReadOnlyList<PartyMemberView> Members,
     bool IndividualLeaderboardEnabled);
 
-public sealed class GetPartySheetHandler : IRequestHandler<GetPartySheetQuery, PartySheet?>
+public sealed class GetPartySheetHandler(IWorldStore world, IHeroStore heroes, IProgressionCatalog catalog, IXpLedger ledger) : IRequestHandler<GetPartySheetQuery, PartySheet?>
 {
-    private readonly IWorldStore _world;
-    private readonly IHeroStore _heroes;
-    private readonly IProgressionCatalog _catalog;
-    private readonly IXpLedger _ledger;
-
-    public GetPartySheetHandler(IWorldStore world, IHeroStore heroes, IProgressionCatalog catalog, IXpLedger ledger)
-    {
-        _world = world;
-        _heroes = heroes;
-        _catalog = catalog;
-        _ledger = ledger;
-    }
+    private readonly IWorldStore _world = world;
+    private readonly IHeroStore _heroes = heroes;
+    private readonly IProgressionCatalog _catalog = catalog;
+    private readonly IXpLedger _ledger = ledger;
 
     public async Task<PartySheet?> Handle(GetPartySheetQuery request, CancellationToken cancellationToken)
     {
@@ -271,16 +245,10 @@ public sealed record ListWorldQuery(Guid HeroId) : IRequest<WorldOverview?>;
 
 public sealed record WorldOverview(GameServer Server, IReadOnlyList<Guild> Guilds, IReadOnlyList<Party> Parties, Membership Membership);
 
-public sealed class ListWorldHandler : IRequestHandler<ListWorldQuery, WorldOverview?>
+public sealed class ListWorldHandler(IHeroStore heroes, IWorldStore world) : IRequestHandler<ListWorldQuery, WorldOverview?>
 {
-    private readonly IHeroStore _heroes;
-    private readonly IWorldStore _world;
-
-    public ListWorldHandler(IHeroStore heroes, IWorldStore world)
-    {
-        _heroes = heroes;
-        _world = world;
-    }
+    private readonly IHeroStore _heroes = heroes;
+    private readonly IWorldStore _world = world;
 
     public async Task<WorldOverview?> Handle(ListWorldQuery request, CancellationToken cancellationToken)
     {

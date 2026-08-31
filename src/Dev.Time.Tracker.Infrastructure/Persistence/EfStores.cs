@@ -9,11 +9,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Dev.Time.Tracker.Infrastructure.Persistence;
 
-public sealed class EfHeroStore : IHeroStore
+public sealed class EfHeroStore(TrackerDbContext db) : IHeroStore
 {
-    private readonly TrackerDbContext _db;
-
-    public EfHeroStore(TrackerDbContext db) => _db = db;
+    private readonly TrackerDbContext _db = db;
 
     public Task<Hero?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
         _db.Heroes.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
@@ -49,11 +47,9 @@ public sealed class EfHeroStore : IHeroStore
         await _db.Heroes.Where(x => ids.Contains(x.Id)).ToListAsync(cancellationToken);
 }
 
-public sealed class EfWorldStore : IWorldStore
+public sealed class EfWorldStore(TrackerDbContext db) : IWorldStore
 {
-    private readonly TrackerDbContext _db;
-
-    public EfWorldStore(TrackerDbContext db) => _db = db;
+    private readonly TrackerDbContext _db = db;
 
     public Task<GameServer?> GetServerAsync(Guid id, CancellationToken cancellationToken) =>
         _db.Servers.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
@@ -139,11 +135,9 @@ public sealed class EfWorldStore : IWorldStore
     }
 }
 
-public sealed class EfQuestStore : IQuestStore
+public sealed class EfQuestStore(TrackerDbContext db) : IQuestStore
 {
-    private readonly TrackerDbContext _db;
-
-    public EfQuestStore(TrackerDbContext db) => _db = db;
+    private readonly TrackerDbContext _db = db;
 
     public Task<QuestType?> GetTypeBySlugAsync(string slug, CancellationToken cancellationToken) =>
         _db.QuestTypes.FirstOrDefaultAsync(x => x.Slug == slug.Trim().ToLowerInvariant(), cancellationToken);
@@ -197,11 +191,9 @@ public sealed class EfQuestStore : IQuestStore
     }
 }
 
-public sealed class EfXpLedger : IXpLedger
+public sealed class EfXpLedger(TrackerDbContext db) : IXpLedger
 {
-    private readonly TrackerDbContext _db;
-
-    public EfXpLedger(TrackerDbContext db) => _db = db;
+    private readonly TrackerDbContext _db = db;
 
     public Task<bool> ExistsAsync(string idempotencyKey, CancellationToken cancellationToken) =>
         _db.XpEntries.AnyAsync(x => x.IdempotencyKey == idempotencyKey, cancellationToken);
@@ -228,11 +220,9 @@ public sealed class EfXpLedger : IXpLedger
     }
 }
 
-public sealed class EfInventoryStore : IInventoryStore
+public sealed class EfInventoryStore(TrackerDbContext db) : IInventoryStore
 {
-    private readonly TrackerDbContext _db;
-
-    public EfInventoryStore(TrackerDbContext db) => _db = db;
+    private readonly TrackerDbContext _db = db;
 
     public async Task<IReadOnlyList<InventoryItem>> ListByHeroAsync(Guid heroId, CancellationToken cancellationToken) =>
         await _db.Inventory.Where(x => x.HeroId == heroId).OrderByDescending(x => x.EarnedOn).ToListAsync(cancellationToken);
@@ -259,11 +249,9 @@ public sealed class EfInventoryStore : IInventoryStore
     }
 }
 
-public sealed class EfProgressionCatalog : IProgressionCatalog
+public sealed class EfProgressionCatalog(TrackerDbContext db) : IProgressionCatalog
 {
-    private readonly TrackerDbContext _db;
-
-    public EfProgressionCatalog(TrackerDbContext db) => _db = db;
+    private readonly TrackerDbContext _db = db;
 
     public Task<JobClass?> GetJobAsync(Guid id, CancellationToken cancellationToken) =>
         _db.JobClasses.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
@@ -284,11 +272,9 @@ public sealed class EfProgressionCatalog : IProgressionCatalog
         await _db.Archetypes.OrderBy(x => x.Name).ToListAsync(cancellationToken);
 }
 
-public sealed class EfWebhookCredentialStore : IWebhookCredentialStore
+public sealed class EfWebhookCredentialStore(TrackerDbContext db) : IWebhookCredentialStore
 {
-    private readonly TrackerDbContext _db;
-
-    public EfWebhookCredentialStore(TrackerDbContext db) => _db = db;
+    private readonly TrackerDbContext _db = db;
 
     public async Task<WebhookCredential?> GetBySourceAsync(string source, CancellationToken cancellationToken)
     {
@@ -328,11 +314,9 @@ public sealed class EfWebhookCredentialStore : IWebhookCredentialStore
     }
 }
 
-public sealed class EfIntegrationStore : IIntegrationStore
+public sealed class EfIntegrationStore(TrackerDbContext db) : IIntegrationStore
 {
-    private readonly TrackerDbContext _db;
-
-    public EfIntegrationStore(TrackerDbContext db) => _db = db;
+    private readonly TrackerDbContext _db = db;
 
     public Task<Integration?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
         _db.Integrations.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);

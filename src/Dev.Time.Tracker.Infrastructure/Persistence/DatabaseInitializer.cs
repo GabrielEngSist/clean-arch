@@ -6,11 +6,9 @@ using Microsoft.Extensions.Hosting;
 
 namespace Dev.Time.Tracker.Infrastructure.Persistence;
 
-public sealed class DatabaseInitializer : IHostedService
+public sealed class DatabaseInitializer(IServiceScopeFactory scopes) : IHostedService
 {
-    private readonly IServiceScopeFactory _scopes;
-
-    public DatabaseInitializer(IServiceScopeFactory scopes) => _scopes = scopes;
+    private readonly IServiceScopeFactory _scopes = scopes;
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {

@@ -5,11 +5,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Dev.Time.Tracker.Infrastructure.Persistence;
 
-public sealed class EfCommunityStore : ICommunityStore
+public sealed class EfCommunityStore(TrackerDbContext db) : ICommunityStore
 {
-    private readonly TrackerDbContext _db;
-
-    public EfCommunityStore(TrackerDbContext db) => _db = db;
+    private readonly TrackerDbContext _db = db;
 
     public Task<GatheringType?> GetGatheringTypeAsync(Guid id, CancellationToken cancellationToken) =>
         _db.GatheringTypes.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);

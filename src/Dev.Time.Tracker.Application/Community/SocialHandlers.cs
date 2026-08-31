@@ -14,22 +14,13 @@ public sealed record SendSocialCommand(
     SocialKind Kind,
     string Message) : IRequest<SocialNote>;
 
-public sealed class SendSocialHandler : IRequestHandler<SendSocialCommand, SocialNote>
+public sealed class SendSocialHandler(IWorldStore world, IHeroStore heroes, ICommunityStore community, IXpLedger ledger, IInventoryStore inventory) : IRequestHandler<SendSocialCommand, SocialNote>
 {
-    private readonly IWorldStore _world;
-    private readonly IHeroStore _heroes;
-    private readonly ICommunityStore _community;
-    private readonly IXpLedger _ledger;
-    private readonly IInventoryStore _inventory;
-
-    public SendSocialHandler(IWorldStore world, IHeroStore heroes, ICommunityStore community, IXpLedger ledger, IInventoryStore inventory)
-    {
-        _world = world;
-        _heroes = heroes;
-        _community = community;
-        _ledger = ledger;
-        _inventory = inventory;
-    }
+    private readonly IWorldStore _world = world;
+    private readonly IHeroStore _heroes = heroes;
+    private readonly ICommunityStore _community = community;
+    private readonly IXpLedger _ledger = ledger;
+    private readonly IInventoryStore _inventory = inventory;
 
     public async Task<SocialNote> Handle(SendSocialCommand request, CancellationToken cancellationToken)
     {
@@ -98,18 +89,11 @@ public sealed class SendSocialHandler : IRequestHandler<SendSocialCommand, Socia
 
 public sealed record ReviewCertificateCommand(Guid ActorHeroId, Guid ItemId, bool Approve) : IRequest<InventoryItem>;
 
-public sealed class ReviewCertificateHandler : IRequestHandler<ReviewCertificateCommand, InventoryItem>
+public sealed class ReviewCertificateHandler(IWorldStore world, IInventoryStore inventory, IHeroStore heroes) : IRequestHandler<ReviewCertificateCommand, InventoryItem>
 {
-    private readonly IWorldStore _world;
-    private readonly IInventoryStore _inventory;
-    private readonly IHeroStore _heroes;
-
-    public ReviewCertificateHandler(IWorldStore world, IInventoryStore inventory, IHeroStore heroes)
-    {
-        _world = world;
-        _inventory = inventory;
-        _heroes = heroes;
-    }
+    private readonly IWorldStore _world = world;
+    private readonly IInventoryStore _inventory = inventory;
+    private readonly IHeroStore _heroes = heroes;
 
     public async Task<InventoryItem> Handle(ReviewCertificateCommand request, CancellationToken cancellationToken)
     {

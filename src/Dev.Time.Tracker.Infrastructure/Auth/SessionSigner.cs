@@ -6,14 +6,9 @@ namespace Dev.Time.Tracker.Infrastructure.Auth;
 
 public sealed record SessionTicket(Guid HeroId, DateTimeOffset ExpiresAt);
 
-public sealed class SessionSigner
+public sealed class SessionSigner(string signingKey)
 {
-    private readonly byte[] _key;
-
-    public SessionSigner(string signingKey)
-    {
-        _key = SHA256.HashData(Encoding.UTF8.GetBytes(signingKey));
-    }
+    private readonly byte[] _key = SHA256.HashData(Encoding.UTF8.GetBytes(signingKey));
 
     public string Issue(Guid heroId, TimeSpan lifetime)
     {

@@ -8,14 +8,9 @@ using Dev.Time.Tracker.Domain.Text;
 
 namespace Dev.Time.Tracker.Infrastructure.Holidays;
 
-public sealed class HolidayCatalog : IHolidayCatalog
+public sealed class HolidayCatalog(IHttpClientFactory httpClientFactory) : IHolidayCatalog
 {
-    private readonly IHttpClientFactory _httpClientFactory;
-
-    public HolidayCatalog(IHttpClientFactory httpClientFactory)
-    {
-        _httpClientFactory = httpClientFactory;
-    }
+    private readonly IHttpClientFactory _httpClientFactory = httpClientFactory;
 
     public async Task<HolidayQueryResult> QueryAsync(
         Workplace? workplace,

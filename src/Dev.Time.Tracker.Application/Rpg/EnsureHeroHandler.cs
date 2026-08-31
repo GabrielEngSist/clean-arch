@@ -14,16 +14,10 @@ public sealed record EnsureHeroCommand(
     string? JobSlug,
     string? ArchetypeSlug) : IRequest<Hero>;
 
-public sealed class EnsureHeroHandler : IRequestHandler<EnsureHeroCommand, Hero>
+public sealed class EnsureHeroHandler(IHeroStore heroes, IProgressionCatalog catalog) : IRequestHandler<EnsureHeroCommand, Hero>
 {
-    private readonly IHeroStore _heroes;
-    private readonly IProgressionCatalog _catalog;
-
-    public EnsureHeroHandler(IHeroStore heroes, IProgressionCatalog catalog)
-    {
-        _heroes = heroes;
-        _catalog = catalog;
-    }
+    private readonly IHeroStore _heroes = heroes;
+    private readonly IProgressionCatalog _catalog = catalog;
 
     public async Task<Hero> Handle(EnsureHeroCommand request, CancellationToken cancellationToken)
     {

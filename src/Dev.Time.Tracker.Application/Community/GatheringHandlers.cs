@@ -15,16 +15,10 @@ public sealed record CreateGatheringTypeCommand(
     double AttendanceXp,
     double OrganizerXp) : IRequest<GatheringType>;
 
-public sealed class CreateGatheringTypeHandler : IRequestHandler<CreateGatheringTypeCommand, GatheringType>
+public sealed class CreateGatheringTypeHandler(IWorldStore world, ICommunityStore community) : IRequestHandler<CreateGatheringTypeCommand, GatheringType>
 {
-    private readonly IWorldStore _world;
-    private readonly ICommunityStore _community;
-
-    public CreateGatheringTypeHandler(IWorldStore world, ICommunityStore community)
-    {
-        _world = world;
-        _community = community;
-    }
+    private readonly IWorldStore _world = world;
+    private readonly ICommunityStore _community = community;
 
     public async Task<GatheringType> Handle(CreateGatheringTypeCommand request, CancellationToken cancellationToken)
     {
@@ -58,16 +52,10 @@ public sealed record CreateGatheringCommand(
     IReadOnlyList<string>? Challenges,
     double ExtraXp) : IRequest<Gathering>;
 
-public sealed class CreateGatheringHandler : IRequestHandler<CreateGatheringCommand, Gathering>
+public sealed class CreateGatheringHandler(IWorldStore world, ICommunityStore community) : IRequestHandler<CreateGatheringCommand, Gathering>
 {
-    private readonly IWorldStore _world;
-    private readonly ICommunityStore _community;
-
-    public CreateGatheringHandler(IWorldStore world, ICommunityStore community)
-    {
-        _world = world;
-        _community = community;
-    }
+    private readonly IWorldStore _world = world;
+    private readonly ICommunityStore _community = community;
 
     public async Task<Gathering> Handle(CreateGatheringCommand request, CancellationToken cancellationToken)
     {
@@ -120,16 +108,10 @@ public sealed class CreateGatheringHandler : IRequestHandler<CreateGatheringComm
 
 public sealed record JoinGatheringCommand(Guid ActorHeroId, Guid GatheringId) : IRequest<GatheringEnrollment>;
 
-public sealed class JoinGatheringHandler : IRequestHandler<JoinGatheringCommand, GatheringEnrollment>
+public sealed class JoinGatheringHandler(IWorldStore world, ICommunityStore community) : IRequestHandler<JoinGatheringCommand, GatheringEnrollment>
 {
-    private readonly IWorldStore _world;
-    private readonly ICommunityStore _community;
-
-    public JoinGatheringHandler(IWorldStore world, ICommunityStore community)
-    {
-        _world = world;
-        _community = community;
-    }
+    private readonly IWorldStore _world = world;
+    private readonly ICommunityStore _community = community;
 
     public async Task<GatheringEnrollment> Handle(JoinGatheringCommand request, CancellationToken cancellationToken)
     {
@@ -166,16 +148,10 @@ public sealed class JoinGatheringHandler : IRequestHandler<JoinGatheringCommand,
 
 public sealed record RateGatheringCommand(Guid ActorHeroId, Guid GatheringId, int Rating) : IRequest<Unit>;
 
-public sealed class RateGatheringHandler : IRequestHandler<RateGatheringCommand, Unit>
+public sealed class RateGatheringHandler(IWorldStore world, ICommunityStore community) : IRequestHandler<RateGatheringCommand, Unit>
 {
-    private readonly IWorldStore _world;
-    private readonly ICommunityStore _community;
-
-    public RateGatheringHandler(IWorldStore world, ICommunityStore community)
-    {
-        _world = world;
-        _community = community;
-    }
+    private readonly IWorldStore _world = world;
+    private readonly ICommunityStore _community = community;
 
     public async Task<Unit> Handle(RateGatheringCommand request, CancellationToken cancellationToken)
     {
@@ -190,18 +166,11 @@ public sealed class RateGatheringHandler : IRequestHandler<RateGatheringCommand,
 
 public sealed record AnswerGatheringChallengeCommand(Guid ActorHeroId, Guid ChallengeId, string Body) : IRequest<Unit>;
 
-public sealed class AnswerGatheringChallengeHandler : IRequestHandler<AnswerGatheringChallengeCommand, Unit>
+public sealed class AnswerGatheringChallengeHandler(IWorldStore world, ICommunityStore community, IXpLedger ledger) : IRequestHandler<AnswerGatheringChallengeCommand, Unit>
 {
-    private readonly IWorldStore _world;
-    private readonly ICommunityStore _community;
-    private readonly IXpLedger _ledger;
-
-    public AnswerGatheringChallengeHandler(IWorldStore world, ICommunityStore community, IXpLedger ledger)
-    {
-        _world = world;
-        _community = community;
-        _ledger = ledger;
-    }
+    private readonly IWorldStore _world = world;
+    private readonly ICommunityStore _community = community;
+    private readonly IXpLedger _ledger = ledger;
 
     public async Task<Unit> Handle(AnswerGatheringChallengeCommand request, CancellationToken cancellationToken)
     {
@@ -240,18 +209,11 @@ public sealed class AnswerGatheringChallengeHandler : IRequestHandler<AnswerGath
 
 public sealed record SettleGatheringCommand(Guid ActorHeroId, Guid GatheringId) : IRequest<Gathering>;
 
-public sealed class SettleGatheringHandler : IRequestHandler<SettleGatheringCommand, Gathering>
+public sealed class SettleGatheringHandler(IWorldStore world, ICommunityStore community, IXpLedger ledger) : IRequestHandler<SettleGatheringCommand, Gathering>
 {
-    private readonly IWorldStore _world;
-    private readonly ICommunityStore _community;
-    private readonly IXpLedger _ledger;
-
-    public SettleGatheringHandler(IWorldStore world, ICommunityStore community, IXpLedger ledger)
-    {
-        _world = world;
-        _community = community;
-        _ledger = ledger;
-    }
+    private readonly IWorldStore _world = world;
+    private readonly ICommunityStore _community = community;
+    private readonly IXpLedger _ledger = ledger;
 
     public async Task<Gathering> Handle(SettleGatheringCommand request, CancellationToken cancellationToken)
     {

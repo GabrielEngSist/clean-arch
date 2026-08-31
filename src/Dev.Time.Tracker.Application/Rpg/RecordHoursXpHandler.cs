@@ -15,18 +15,11 @@ public sealed record RecordHoursXpCommand(
 
 public sealed record HoursXpAward(double TotalXp, string Title, bool Duplicate);
 
-public sealed class RecordHoursXpHandler : IRequestHandler<RecordHoursXpCommand, HoursXpAward>
+public sealed class RecordHoursXpHandler(IHeroStore heroes, IXpLedger ledger, IHoursXpCalculator calculator) : IRequestHandler<RecordHoursXpCommand, HoursXpAward>
 {
-    private readonly IHeroStore _heroes;
-    private readonly IXpLedger _ledger;
-    private readonly IHoursXpCalculator _calculator;
-
-    public RecordHoursXpHandler(IHeroStore heroes, IXpLedger ledger, IHoursXpCalculator calculator)
-    {
-        _heroes = heroes;
-        _ledger = ledger;
-        _calculator = calculator;
-    }
+    private readonly IHeroStore _heroes = heroes;
+    private readonly IXpLedger _ledger = ledger;
+    private readonly IHoursXpCalculator _calculator = calculator;
 
     public async Task<HoursXpAward> Handle(RecordHoursXpCommand request, CancellationToken cancellationToken)
     {

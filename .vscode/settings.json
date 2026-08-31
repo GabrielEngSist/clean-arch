@@ -1,5 +1,8 @@
 {
   "dotnet.defaultSolution": "Dev.Time.Tracker.slnx",
+  "dotnet.backgroundAnalysis.analyzerDiagnosticsScope": "openFiles",
+  "dotnet.backgroundAnalysis.compilerDiagnosticsScope": "openFiles",
+  "dotnet.diagnostics.reportInformationAsHint": false,
   "csharp.debug.console": "integratedTerminal",
   "csharp.debug.stopAtEntry": false,
   "csharp.debug.justMyCode": true,

@@ -18,30 +18,20 @@ public sealed record IngestEventCommand(
 
 public sealed record IngestEventResult(bool Awarded, double HeroXp, double MentorshipXp, double RaidBonus, bool Duplicate);
 
-public sealed class IngestEventHandler : IRequestHandler<IngestEventCommand, IngestEventResult>
+public sealed class IngestEventHandler(
+    IHeroStore heroes,
+    IQuestStore quests,
+    IXpLedger ledger,
+    IWorldStore world,
+    IProgressionCatalog catalog,
+    IMentorshipXpPolicy mentorship) : IRequestHandler<IngestEventCommand, IngestEventResult>
 {
-    private readonly IHeroStore _heroes;
-    private readonly IQuestStore _quests;
-    private readonly IXpLedger _ledger;
-    private readonly IWorldStore _world;
-    private readonly IProgressionCatalog _catalog;
-    private readonly IMentorshipXpPolicy _mentorship;
-
-    public IngestEventHandler(
-        IHeroStore heroes,
-        IQuestStore quests,
-        IXpLedger ledger,
-        IWorldStore world,
-        IProgressionCatalog catalog,
-        IMentorshipXpPolicy mentorship)
-    {
-        _heroes = heroes;
-        _quests = quests;
-        _ledger = ledger;
-        _world = world;
-        _catalog = catalog;
-        _mentorship = mentorship;
-    }
+    private readonly IHeroStore _heroes = heroes;
+    private readonly IQuestStore _quests = quests;
+    private readonly IXpLedger _ledger = ledger;
+    private readonly IWorldStore _world = world;
+    private readonly IProgressionCatalog _catalog = catalog;
+    private readonly IMentorshipXpPolicy _mentorship = mentorship;
 
     public async Task<IngestEventResult> Handle(IngestEventCommand request, CancellationToken cancellationToken)
     {

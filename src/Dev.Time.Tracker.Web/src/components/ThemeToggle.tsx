@@ -6,10 +6,10 @@ export function ThemeToggle() {
   return (
     <div className="theme-toggle" role="group" aria-label="Tema">
       <button type="button" className={theme === "dark" ? "active" : ""} onClick={() => setTheme("dark")}>
-        Escuro
+        Noite
       </button>
       <button type="button" className={theme === "light" ? "active" : ""} onClick={() => setTheme("light")}>
-        Claro
+        Pergaminho
       </button>
     </div>
   );

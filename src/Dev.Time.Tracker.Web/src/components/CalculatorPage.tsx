@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { calculateHours, createShare, getShare } from "../api";
+import { recordHoursXp } from "../rpgApi";
 import { formatWeekdayTokens, formFromPayload, formFromSearch, formHasRequiredDates, parseWeekdayTokens, searchFromForm, toPayload, WEEKDAY_OPTIONS } from "../params";
 import { recallSession, rememberSession } from "../session";
 import { useTheme } from "../theme";
 import { defaultForm, exampleForm, type CalculationResult, type FormState } from "../types";
-import { InstallButton } from "./InstallButton";
-import { OfflineBadge } from "./OfflineBadge";
 import { ResultPanel } from "./ResultPanel";
-import { ThemeToggle } from "./ThemeToggle";
 
 export function CalculatorPage() {
   const { shareId } = useParams();
@@ -20,6 +18,7 @@ export function CalculatorPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [xpNote, setXpNote] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(true);
   const skipUrlWrite = useRef(Boolean(shareId) || location.search.length > 0);
   const loadedShare = useRef<string | null>(null);
@@ -181,6 +180,39 @@ export function CalculatorPage() {
     }
   }
 
+  async function onApplyHeroXp() {
+    if (!result) {
+      return;
+    }
+    const hours = result.ranking?.playedHours
+      ?? result.ranking?.hours
+      ?? result.totals.totalPrimaryActivityHours
+      ?? result.totals.totalProductiveHours
+      ?? result.totals.totalGrossHours;
+    if (hours == null) {
+      setError("Não há horas calculadas para aplicar XP.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    setXpNote(null);
+    try {
+      const award = await recordHoursXp({
+        start: form.startDate,
+        end: form.endDate,
+        hours: Number(hours),
+        xpPerHour: form.xpPerHour ? Number(form.xpPerHour) : undefined
+      });
+      setXpNote(award.duplicate
+        ? `Período já aplicado (${award.title}).`
+        : `${award.totalXp.toLocaleString("pt-BR")} XP aplicados · ${award.title}`);
+    } catch (ex) {
+      setError(ex instanceof Error ? ex.message : "Não foi possível aplicar XP.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="app">
       <header className="masthead">
@@ -199,11 +231,6 @@ export function CalculatorPage() {
               Formulário
             </button>
           )}
-        </div>
-        <div className="mast-actions">
-          <OfflineBadge />
-          <InstallButton />
-          <ThemeToggle />
         </div>
       </header>
 
@@ -326,7 +353,15 @@ export function CalculatorPage() {
         <p className="share-box hint">Link curto copiado: <a href={shareUrl}>{shareUrl}</a></p>
       )}
       {error && <div className="error">{error}</div>}
-      {!showForm && result && <ResultPanel data={result} fromShare={Boolean(shareId)} />}
+      {xpNote && <p className="hint">{xpNote}</p>}
+      {!showForm && result && (
+        <>
+          <div className="actions">
+            <button type="button" onClick={() => void onApplyHeroXp()} disabled={busy}>Aplicar XP ao herói</button>
+          </div>
+          <ResultPanel data={result} fromShare={Boolean(shareId)} />
+        </>
+      )}
     </div>
   );
 }

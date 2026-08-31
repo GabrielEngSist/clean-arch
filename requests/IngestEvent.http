@@ -1,0 +1,49 @@
+### Evento autenticado (cookie de sessão — só o próprio herói)
+POST http://localhost:5230/api/events
+Content-Type: application/json
+
+{
+  "schema": "devtracker.event.v1",
+  "source": "manual",
+  "externalId": "PROJ-123",
+  "heroExternalId": "ada@example.com",
+  "questType": "story",
+  "kind": "mob",
+  "difficulty": 2,
+  "status": "completed",
+  "occurredAt": "2026-08-31T00:00:00Z"
+}
+
+### Evento com API key (Bearer)
+POST http://localhost:5230/api/events
+Authorization: Bearer dtrk_COLE_A_KEY
+Content-Type: application/json
+
+{
+  "schema": "devtracker.event.v1",
+  "source": "jira",
+  "externalId": "PROJ-123",
+  "heroExternalId": "ada@example.com",
+  "questType": "story",
+  "kind": "mob",
+  "difficulty": 2,
+  "status": "completed",
+  "occurredAt": "2026-08-31T00:00:00Z"
+}
+
+### Webhook HMAC (id da integração)
+POST http://localhost:5230/webhooks/00000000-0000-0000-0000-000000000000
+Content-Type: application/json
+X-Webhook-Signature: sha256=COLOQUE_O_HMAC
+
+{
+  "schema": "devtracker.event.v1",
+  "source": "custom",
+  "externalId": "EPIC-1",
+  "heroExternalId": "ada@example.com",
+  "questType": "epic",
+  "kind": "boss",
+  "difficulty": 3,
+  "status": "completed",
+  "occurredAt": "2026-08-31T00:00:00Z"
+}

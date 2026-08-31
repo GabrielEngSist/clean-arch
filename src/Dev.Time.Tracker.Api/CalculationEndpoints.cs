@@ -9,7 +9,7 @@ public static class CalculationEndpoints
 {
     public static WebApplication MapCalculationEndpoints(this WebApplication app)
     {
-        app.MapGet("/api/health", () => Results.Ok(new { status = "ok", version = "1.0", runtime = ".NET 10" }));
+        app.MapGet("/api/health", () => Results.Ok(new { status = "ok", version = "2.0", runtime = ".NET 10", product = "Dev Tracker RPG" }));
 
         app.MapPost("/api/calculate-hours", CalculateAsync)
             .WithName("CalculateHours")

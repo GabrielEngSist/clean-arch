@@ -74,7 +74,7 @@ catch (Exception ex)
 
 var builder = Host.CreateApplicationBuilder();
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure();
+builder.Services.AddInfrastructure(builder.Configuration);
 using var host = builder.Build();
 
 var handler = host.Services.GetRequiredService<ISender>();
